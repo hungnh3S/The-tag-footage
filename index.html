@@ -1,0 +1,3443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thiết kế Hệ thống Thẻ Tag Footage (v2.4.1) — Bản Trình bày Tổng quan</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --primary-bd: #bfdbfe;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --teal-bd: #99f6e4;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --amber-bd: #fde68a;
+    --rose: #be123c;
+    --rose-soft: #fff1f2;
+    --rose-bd: #fecdd3;
+    --indigo: #4338ca;
+    --indigo-soft: #eef2ff;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    font-size: 14.5px;
+  }
+
+  /* Sticky Presenter Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .topbar-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 11px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-badge {
+    background: #2563eb;
+    color: #fff;
+    font-weight: 700;
+    font-size: 11.5px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.03em;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 11px;
+    border-radius: 7px;
+    transition: all 0.15s;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-ghost {
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.18); }
+
+  /* Main Container */
+  .wrap {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 20px 80px;
+  }
+
+  /* Hero Executive Summary */
+  .hero {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 30px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    margin-bottom: 24px;
+  }
+  .hero-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.14);
+    color: #bfdbfe;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+  }
+  .hero h1 {
+    margin: 0 0 8px;
+    font-size: 25px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+  .hero-sub {
+    margin: 0 0 22px;
+    color: #dbeafe;
+    font-size: 14.5px;
+    max-width: 820px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 11px;
+    padding: 13px 15px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .kpi-lbl {
+    font-size: 12px;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+
+  /* Section Headings */
+  .section {
+    margin-top: 30px;
+    scroll-margin-top: 72px;
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .sec-kicker {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+    margin-bottom: 2px;
+  }
+  .sec-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .sec-desc {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 13.8px;
+  }
+
+  /* 3-Layer Overview Cards */
+  .layer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) { .layer-grid { grid-template-columns: 1fr; } }
+  .layer-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .layer-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    box-shadow: 0 8px 20px rgba(29, 78, 216, 0.1);
+  }
+  .layer-step {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 99px;
+    align-self: flex-start;
+    margin-bottom: 10px;
+  }
+  .st-a { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-bd); }
+  .st-b { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-bd); }
+  .st-c { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .layer-card h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .layer-card p {
+    margin: 0 0 12px;
+    color: var(--text-2);
+    font-size: 13.5px;
+    flex: 1;
+  }
+  .layer-foot {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Collapsible Generic Box (Details/Summary styled cleanly) */
+  .fold-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .fold-head {
+    width: 100%;
+    border: 0;
+    background: var(--surface);
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: inherit;
+    transition: background 0.12s;
+  }
+  .fold-head:hover { background: var(--surface-soft); }
+  .fold-left { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+  .fold-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .fold-sub { font-size: 13px; color: var(--muted); }
+  .chev {
+    width: 26px;
+    height: 26px;
+    border-radius: 99px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-2);
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: transform 0.2s, background 0.15s;
+  }
+  .fold-box.open .chev {
+    transform: rotate(180deg);
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-bd);
+  }
+  .fold-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--border);
+    background: #fff;
+  }
+  .fold-box.open .fold-body { display: block; }
+
+  /* Before vs After Table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13.5px;
+  }
+  .cmp-table th, .cmp-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .cmp-table th {
+    background: var(--surface-soft);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .cmp-old { color: #9f1239; background: #fffafb; }
+  .cmp-new { color: #065f46; background: #f7fefb; font-weight: 500; }
+
+  /* Part A Compact Expandable Cards */
+  .parta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 760px) { .parta-grid { grid-template-columns: 1fr; } }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+  }
+  .metric-card:hover { border-color: var(--teal); }
+  .metric-card.open {
+    border-color: var(--teal);
+    box-shadow: 0 4px 14px rgba(15, 118, 110, 0.09);
+  }
+  .m-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .m-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: var(--teal-soft);
+    color: var(--teal);
+    font-weight: 800;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .m-head-txt { flex: 1; }
+  .m-name { font-weight: 700; font-size: 14.5px; color: var(--text); }
+  .m-short { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .m-detail {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    font-size: 13.2px;
+    color: var(--text-2);
+  }
+  .metric-card.open .m-detail { display: block; }
+  .m-detail-row { margin-bottom: 5px; }
+  .m-detail-row strong { color: var(--text); }
+
+  /* Search & Filter Toolbar for Part B */
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .search-box {
+    flex: 1;
+    min-width: 220px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 13.8px;
+    font-family: inherit;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12); }
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .fpill {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--text-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .fpill:hover { border-color: var(--primary); color: var(--primary); }
+  .fpill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Axis Accordion Cards (Part B) */
+  .axis-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 11px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .axis-card.open { border-color: var(--primary-bd); }
+  .axis-head {
+    width: 100%;
+    border: 0;
+    background: var(--surface);
+    padding: 15px 18px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    transition: background 0.12s;
+  }
+  .axis-head:hover { background: var(--surface-soft); }
+  .axis-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .axis-main { flex: 1; }
+  .axis-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .axis-title { font-size: 15.8px; font-weight: 800; color: var(--text); }
+  .cnt-badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--surface-soft);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .note-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--amber-soft);
+    color: var(--amber);
+    border: 1px solid var(--amber-bd);
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+  .axis-summary {
+    font-size: 13.5px;
+    color: var(--text-2);
+    margin-top: 4px;
+  }
+  .axis-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .f-chip {
+    font-size: 12px;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 2px 9px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .axis-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid var(--border);
+  }
+  .axis-card.open .axis-body { display: block; }
+  .axis-card.open .chev {
+    transform: rotate(180deg);
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-bd);
+  }
+
+  /* Field Detail Table inside Axis */
+  .field-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 13.4px;
+  }
+  .field-table th {
+    text-align: left;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background: var(--surface-soft);
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .field-table td {
+    padding: 11px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .field-table tr:last-child td { border-bottom: 0; }
+  .f-name { font-weight: 700; color: var(--text); display: block; margin-bottom: 4px; }
+  .type-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .t-enum { background: var(--primary-soft); color: var(--primary); }
+  .t-multi { background: var(--indigo-soft); color: var(--indigo); }
+  .t-text { background: var(--teal-soft); color: var(--teal); }
+  .t-hold { background: #f1f5f9; color: var(--muted); }
+  .t-hard { background: var(--rose-soft); color: var(--rose); margin-top: 4px; }
+
+  .enum-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .epill {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 12.2px;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .epill.hi { background: #fef08a; border-color: #eab308; color: #713f12; font-weight: 700; }
+  mark { background: #fef08a; color: inherit; padding: 0 2px; border-radius: 3px; }
+
+  .axis-note {
+    margin-top: 12px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    border-left: 3px solid var(--primary);
+    font-size: 13px;
+    color: #1e3a8a;
+  }
+
+  /* Real Clip Demo Card */
+  .demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .demo-cols {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  @media (max-width: 820px) { .demo-cols { grid-template-columns: 1fr; } }
+  .demo-panel {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .demo-panel h4 {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .kv-list { display: grid; grid-template-columns: 140px 1fr; gap: 6px 10px; font-size: 13.2px; }
+  .kv-k { color: var(--muted); font-weight: 600; }
+  .kv-v { color: var(--text); }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 12px;
+  }
+  .swatch-dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); }
+  .alert-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-bd);
+    font-size: 13px;
+    color: #78350f;
+  }
+  .lock-badge {
+    display: inline-block;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  /* Mechanism 3-column mini cards */
+  .mech-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 820px) { .mech-grid { grid-template-columns: 1fr; } }
+  .mech-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 13px 14px;
+    font-size: 13.2px;
+  }
+  .mech-item strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 14px; }
+
+  /* 5-Step Operational Pipeline */
+  .pipe-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 980px) { .pipe-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .pipe-grid { grid-template-columns: 1fr; } }
+  .pipe-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 13px 12px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .pipe-step:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .pipe-step.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.12);
+  }
+  .pipe-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 7px; }
+  .pipe-no {
+    width: 24px; height: 24px; border-radius: 99px;
+    background: var(--text); color: #fff; font-weight: 800; font-size: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .pipe-step.active .pipe-no { background: var(--primary); }
+  .pipe-tag { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; }
+  .pt-code { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-bd); }
+  .pt-ai { background: var(--indigo-soft); color: var(--indigo); border: 1px solid #c7d2fe; }
+  .pt-human { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .pipe-title { font-weight: 700; font-size: 13.8px; color: var(--text); margin-bottom: 4px; line-height: 1.3; }
+  .pipe-short { font-size: 12.4px; color: var(--muted); flex: 1; }
+  .pipe-detail-panel {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--primary-bd);
+    border-left: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .pipe-detail-panel.show { display: block; }
+  .pipe-detail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .pipe-detail-head h4 { margin: 0; font-size: 15px; color: var(--primary); }
+  .pipe-close { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; }
+  .pipe-close:hover { color: var(--text); }
+
+  /* Scoring Overview 3 Cards */
+  .score-sum-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 860px) { .score-sum-grid { grid-template-columns: 1fr; } }
+  .score-sum-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+  .score-sum-card .big-eq {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 4px 0 6px;
+  }
+  .score-sum-card p { margin: 0; font-size: 13.2px; color: var(--text-2); }
+
+  /* Formula Banner */
+  .formula-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 15px;
+    margin: 12px 0;
+    font-size: 13.8px;
+    text-align: center;
+    color: var(--text);
+  }
+  .formula-box strong { color: var(--primary); font-size: 15px; }
+
+  /* Interactive Score Simulator */
+  .sim-wrap {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  @media (max-width: 860px) { .sim-wrap { grid-template-columns: 1fr; } }
+  .sim-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .preset-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-controls {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .sim-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 56px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 13.2px;
+  }
+  @media (max-width: 560px) { .sim-row { grid-template-columns: 1fr; gap: 4px; } }
+  .sim-row label { font-weight: 600; color: var(--text); }
+  .sim-row select {
+    padding: 6px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fff;
+  }
+  .sim-pts { text-align: right; font-weight: 700; color: var(--primary); }
+  .sim-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding-top: 10px;
+    margin-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 13px;
+  }
+  .sim-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: var(--text-2); }
+  .sim-result {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .sim-score-num { font-size: 36px; font-weight: 800; line-height: 1.1; color: var(--text); }
+  .sim-bar-bg { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 10px 0 12px; }
+  .sim-bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s, background 0.25s; }
+  .verdict-pill {
+    display: inline-block;
+    font-size: 12.8px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    align-self: flex-start;
+    margin-bottom: 8px;
+  }
+  .v-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .v-warn { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-bd); }
+  .v-block { background: var(--rose-soft); color: var(--rose); border: 1px solid var(--rose-bd); }
+
+  .empty-search {
+    display: none;
+    text-align: center;
+    padding: 28px;
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    color: var(--muted);
+  }
+
+  .footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* === 6 DISTINCT COLOR ZONES === */
+  .ndot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 99px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .zone {
+    border-radius: 16px;
+    padding: 22px 22px 18px;
+    margin-top: 26px;
+    background: var(--z-bg, #fff);
+    border: 1.5px solid var(--z-bd, var(--border));
+    border-left: 6px solid var(--z-accent, var(--primary));
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .zone .sec-kicker { color: var(--z-accent); }
+  .zone .sec-title { color: var(--text); display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+  .zone-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: var(--z-accent);
+    color: #fff;
+    letter-spacing: 0.03em;
+  }
+  .zone-overview { --z-accent: #1e3a8a; --z-bg: #f1f5f9; --z-soft: #e2e8f0; --z-bd: #cbd5e1; --z-btn-bg: #dbeafe; --z-btn-tx: #1e3a8a; }
+  .zone-parta    { --z-accent: #0f766e; --z-bg: #f0fdfa; --z-soft: #ccfbf1; --z-bd: #99f6e4; --z-btn-bg: #ccfbf1; --z-btn-tx: #115e59; }
+  .zone-partb    { --z-accent: #3730a3; --z-bg: #eef2ff; --z-soft: #e0e7ff; --z-bd: #c7d2fe; --z-btn-bg: #e0e7ff; --z-btn-tx: #312e81; }
+  .zone-ops      { --z-accent: #b45309; --z-bg: #fffbeb; --z-soft: #fef3c7; --z-bd: #fde68a; --z-btn-bg: #fef3c7; --z-btn-tx: #92400e; }
+  .zone-score    { --z-accent: #6d28d9; --z-bg: #f5f3ff; --z-soft: #ede9fe; --z-bd: #ddd6fe; --z-btn-bg: #ede9fe; --z-btn-tx: #5b21b6; }
+  .zone-demo     { --z-accent: #047857; --z-bg: #ecfdf5; --z-soft: #d1fae5; --z-bd: #a7f3d0; --z-btn-bg: #d1fae5; --z-btn-tx: #065f46; }
+
+  .zone-partb .axis-num { background: var(--z-accent); color: #fff; }
+  .zone-partb .axis-card.open { border-color: var(--z-accent); }
+  .zone-partb .fpill.active { background: var(--z-accent); border-color: var(--z-accent); }
+  .zone-partb .axis-note { background: #eef2ff; border-left-color: #3730a3; color: #312e81; }
+  .zone-ops .pipe-step.active { border-color: #b45309; background: #fef3c7; }
+  .zone-ops .pipe-step.active .pipe-no { background: #b45309; }
+  .zone-ops .pipe-detail-panel { border-color: #fcd34d; border-left-color: #b45309; }
+  .zone-ops .pipe-detail-head h4 { color: #92400e; }
+  .zone-score .score-sum-card .big-eq,
+  .zone-score .formula-box strong,
+  .zone-score .sim-pts { color: #6d28d9; }
+  .zone-score .preset-btn.active { background: #6d28d9; border-color: #6d28d9; color: #fff; }
+  .zone-score .axis-note { background: #f5f3ff; border-left-color: #6d28d9; color: #4c1d95; }
+
+  /* === COLOR-SYNCED FIELD BUTTONS === */
+  .field-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+    border: 1.5px solid var(--z-bd, #cbd5e1);
+    background: var(--z-btn-bg, #eff6ff);
+    color: var(--z-btn-tx, #1e3a8a);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: transform 0.12s, background 0.12s, color 0.12s, border-color 0.12s;
+    text-align: left;
+  }
+  .field-btn:hover {
+    background: var(--z-accent, #1d4ed8);
+    color: #fff;
+    border-color: var(--z-accent, #1d4ed8);
+    transform: translateY(-1px);
+  }
+  .field-btn.sm { font-size: 12px; padding: 3px 9px; border-radius: 7px; font-weight: 600; }
+  .field-btn .fb-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    border-radius: 5px;
+    background: var(--z-accent, #0f766e);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .field-btn:hover .fb-no { background: rgba(255,255,255,0.24); }
+  .fb-parta { --z-accent: #0f766e; --z-bd: #5eead4; --z-btn-bg: #ccfbf1; --z-btn-tx: #115e59; }
+  .fb-partb { --z-accent: #3730a3; --z-bd: #a5b4fc; --z-btn-bg: #e0e7ff; --z-btn-tx: #312e81; }
+  .fb-ops   { --z-accent: #b45309; --z-bd: #fcd34d; --z-btn-bg: #fef3c7; --z-btn-tx: #92400e; }
+  .fb-score { --z-accent: #6d28d9; --z-bd: #c4b5fd; --z-btn-bg: #ede9fe; --z-btn-tx: #5b21b6; }
+  .fb-demo  { --z-accent: #047857; --z-bd: #6ee7b7; --z-btn-bg: #d1fae5; --z-btn-tx: #065f46; }
+
+  @keyframes flashRow {
+    0% { background: #fef08a; }
+    100% { background: transparent; }
+  }
+  .row-flash { animation: flashRow 1.5s ease-out; }
+
+  /* === MANUAL EDIT MODE === */
+  .btn-edit-on {
+    background: #f59e0b !important;
+    border-color: #fbbf24 !important;
+    color: #111827 !important;
+  }
+  .btn-cmt-top {
+    background: rgba(59, 130, 246, 0.22);
+    border-color: rgba(147, 197, 253, 0.5);
+  }
+  .sync-pill {
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    font-size: 11.8px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .sync-pill:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+  .sync-pill.ok { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+  .sync-pill.saving { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+  .sync-pill.err { border-color: rgba(251, 113, 133, 0.65); color: #fecdd3; }
+  .edit-banner {
+    display: none;
+    background: #fef3c7;
+    border-bottom: 2px solid #f59e0b;
+    color: #78350f;
+    padding: 9px 20px;
+    font-size: 13px;
+  }
+  body.edit-mode .edit-banner { display: block; }
+  .edit-banner-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .eb-btn {
+    border: 1px solid #d97706;
+    background: #fff;
+    color: #92400e;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .eb-btn.primary { background: #b45309; color: #fff; border-color: #b45309; }
+  .eb-btn:hover { filter: brightness(0.96); }
+  body.edit-mode [data-edit-id] {
+    outline: 1.5px dashed rgba(217, 119, 6, 0.55);
+    outline-offset: 2px;
+    border-radius: 4px;
+    cursor: text !important;
+  }
+  body.edit-mode [data-edit-id]:focus {
+    outline: 2px solid #d97706;
+    background: #fffbeb;
+    color: #0f172a;
+  }
+  body.edit-mode .hero [data-edit-id]:focus { color: #0f172a; }
+
+  /* === FREEFORM DRAG-BOX & TEXT-HIGHLIGHT ANNOTATIONS === */
+  .btn-anno-on {
+    background: #e11d48 !important;
+    border-color: #fb7185 !important;
+    color: #fff !important;
+  }
+  .anno-banner {
+    display: none;
+    background: #fff1f2;
+    border-bottom: 2px solid #e11d48;
+    color: #881337;
+    padding: 9px 20px;
+    font-size: 13px;
+  }
+  body.anno-mode .anno-banner { display: block; }
+  body.anno-mode #main-wrap,
+  body.anno-mode #main-wrap * {
+    cursor: crosshair !important;
+    user-select: none !important;
+  }
+  body.anno-mode .anno-popover,
+  body.anno-mode .anno-popover *,
+  body.anno-mode .anno-badge {
+    cursor: auto !important;
+    user-select: text !important;
+  }
+  body.anno-mode .anno-badge { cursor: grab !important; }
+  .ab-btn {
+    border: 1px solid #e11d48;
+    background: #fff;
+    color: #9f1239;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .ab-btn.primary { background: #e11d48; color: #fff; border-color: #e11d48; }
+  .ab-btn:hover { filter: brightness(0.96); }
+
+  #anno-marquee {
+    display: none;
+    position: fixed;
+    z-index: 180;
+    border: 2px dashed #e11d48;
+    background: rgba(225, 29, 72, 0.13);
+    border-radius: 6px;
+    pointer-events: none;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.65);
+  }
+  #sel-float-btn {
+    display: none;
+    position: fixed;
+    z-index: 195;
+    background: #0f172a;
+    color: #fff;
+    border: 1.5px solid #fb7185;
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.32);
+    transform: translate(-50%, -100%);
+  }
+  #sel-float-btn:hover { background: #e11d48; border-color: #e11d48; }
+
+  .anno-box {
+    position: absolute;
+    z-index: 60;
+    border: 2px solid var(--ac, #e11d48);
+    background: var(--ac-bg, rgba(225, 29, 72, 0.1));
+    border-radius: 7px;
+    pointer-events: none;
+    transition: box-shadow 0.15s, background 0.15s;
+  }
+  .anno-box.is-pin {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 99px;
+    background: transparent;
+    border: 0;
+  }
+  .anno-box.active {
+    z-index: 80;
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.22);
+    background: var(--ac-bg-hi, rgba(225, 29, 72, 0.18));
+  }
+  body.hide-annos .anno-box { display: none !important; }
+  .anno-badge {
+    position: absolute;
+    top: -13px;
+    left: -13px;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 99px;
+    background: var(--ac, #e11d48);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 2px solid #fff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+    cursor: pointer;
+    pointer-events: auto;
+    user-select: none;
+  }
+  .anno-box.is-pin .anno-badge { top: 0; left: 0; }
+  .anno-badge:hover { transform: scale(1.08); }
+  .anno-tag-mini {
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 6px;
+    max-width: 210px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .anno-box.is-pin .anno-tag-mini { top: 3px; left: 32px; }
+
+  .anno-popover {
+    position: fixed;
+    z-index: 220;
+    width: min(370px, 92vw);
+    background: #fff;
+    border: 1.5px solid #e11d48;
+    border-radius: 12px;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.26);
+    padding: 13px 14px;
+    display: none;
+  }
+  .anno-popover.open { display: block; }
+  .ap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ap-title { font-weight: 800; font-size: 13.5px; color: var(--text); }
+  .ap-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .ap-cat {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--text-2);
+    font-size: 11.8px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .ap-cat.sel { color: #fff; border-color: transparent; }
+  .ap-quote {
+    font-size: 12px;
+    color: var(--muted);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-left: 3px solid #94a3b8;
+    border-radius: 6px;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+    max-height: 54px;
+    overflow-y: auto;
+  }
+  .ap-ta {
+    width: 100%;
+    min-height: 78px;
+    padding: 8px 10px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.2px;
+    resize: vertical;
+    color: var(--text);
+  }
+  .ap-ta:focus { outline: none; border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12); }
+  .ap-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .cat-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 99px;
+  }
+  .drawer-filter {
+    padding: 8px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    background: #fff;
+  }
+  .cmt-mini-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .cmt-mini-btn.save { background: #e11d48; border-color: #e11d48; color: #fff; }
+  .cmt-mini-btn.del { border-color: #fca5a5; color: #be123c; }
+
+  /* Comment Summary Slide-over Drawer */
+  .drawer-mask {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 200;
+  }
+  .drawer-mask.open { display: block; }
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(460px, 94vw);
+    background: #fff;
+    z-index: 210;
+    box-shadow: -8px 0 30px rgba(15, 23, 42, 0.22);
+    transform: translateX(100%);
+    transition: transform 0.22s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 15px 18px;
+    background: #0f172a;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drawer-head h3 { margin: 0; font-size: 15.5px; }
+  .drawer-actions {
+    padding: 10px 18px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 18px;
+  }
+  .drawer-item {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .drawer-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .drawer-item-lbl { font-weight: 700; font-size: 13px; color: #92400e; cursor: pointer; text-decoration: underline; }
+  .drawer-item-txt { font-size: 13.2px; color: #1e293b; white-space: pre-wrap; }
+
+  .zone-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  @media (max-width: 980px) { .zone-nav-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .zone-nav-grid { grid-template-columns: 1fr; } }
+  .znav-card {
+    background: rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-top: 4px solid var(--zc, #60a5fa);
+    border-radius: 11px;
+    padding: 12px 13px;
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s;
+    text-align: left;
+  }
+  .znav-card:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.19); }
+  .znav-k {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--zc, #60a5fa);
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .znav-t { font-size: 14px; font-weight: 800; color: #fff; line-height: 1.3; }
+  .znav-s { font-size: 12px; color: #cbd5e1; margin-top: 4px; }
+
+  .ref-links-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--border);
+  }
+  .ref-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #fcd34d;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 12.2px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.14s;
+  }
+  .ref-link:hover { background: #b45309; color: #fff; border-color: #b45309; }
+
+  @media print {
+    .topbar, .toolbar, .top-actions, .edit-banner, .anno-banner, .anno-popover, #sel-float-btn, #anno-marquee, .drawer, .drawer-mask { display: none !important; }
+    .fold-body, .axis-body, .m-detail { display: block !important; }
+    body { background: #fff; }
+    .hero { box-shadow: none; }
+  }
+</style>
+</head>
+<body class="hide-annos">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">v2.4.1</span>
+      <span class="brand-title">Hệ thống Thẻ Tag Footage</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#tong-quan" class="active"><span class="ndot" style="background:#60a5fa"></span>1. Tổng quan</a>
+      <a href="#phan-a"><span class="ndot" style="background:#2dd4bf"></span>2. Máy đo</a>
+      <a href="#phan-b"><span class="ndot" style="background:#818cf8"></span>3. AI đọc</a>
+      <a href="#co-che-van-hanh"><span class="ndot" style="background:#fbbf24"></span>4. Vận hành</a>
+      <a href="#co-che-tinh-diem"><span class="ndot" style="background:#a78bfa"></span>5. Tính điểm</a>
+    </nav>
+    <div class="top-actions">
+      <button type="button" class="sync-pill" id="sync-pill" title="Bấm để tải lại dữ liệu mới nhất từ Google Sheet" onclick="loadFromCloud(true)">☁️ Đồng bộ</button>
+      <button type="button" class="btn-ghost" id="btn-anno-mode" onclick="toggleAnnoMode()">🎯 Khoanh nhận xét</button>
+      <button type="button" class="btn-ghost" id="btn-edit-mode" onclick="toggleEditMode()">✏️ Sửa chữ</button>
+      <button type="button" class="btn-ghost btn-cmt-top" id="btn-cmt-drawer" onclick="toggleDrawer(true)">💬 Nhận xét (0)</button>
+      <button type="button" class="btn-ghost" id="btn-toggle-all" onclick="toggleAll()">Mở tất cả</button>
+    </div>
+  </div>
+</header>
+
+<div class="anno-banner" id="anno-banner">
+  <div class="edit-banner-inner">
+    <span><strong>🎯 Chế độ Khoanh vùng nhận xét ĐANG BẬT:</strong> Kéo thả chuột ở <strong>BẤT KỲ CHỖ NÀO</strong> hoặc bấm 1 điểm để cắm ghim · Thoát chế độ (<code>ESC</code> hoặc bấm nút bên phải) sẽ tự ẩn khung để bạn xem gọn trang.</span>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button type="button" class="ab-btn" id="btn-hide-annos" onclick="toggleHideAnnos()">👁 Ẩn khung</button>
+      <button type="button" class="ab-btn primary" onclick="copyAllComments()">📋 Sao chép gửi sửa</button>
+      <button type="button" class="ab-btn" onclick="toggleAnnoMode()">✕ Thoát khoanh</button>
+    </div>
+  </div>
+</div>
+
+<div class="edit-banner" id="edit-banner">
+  <div class="edit-banner-inner">
+    <span><strong>✏️ Chế độ Chỉnh sửa thủ công ĐANG BẬT:</strong> Bấm trực tiếp vào bất kỳ đoạn chữ, tên trường thẻ tag hay nhãn nào để sửa · Mọi thay đổi tự động lưu trên máy.</span>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button type="button" class="eb-btn primary" onclick="exportEditedHTML()">💾 Xuất file HTML đã sửa</button>
+      <button type="button" class="eb-btn" onclick="resetEdits()">↺ Khôi phục gốc</button>
+      <button type="button" class="eb-btn" onclick="toggleEditMode()">✕ Xong</button>
+    </div>
+  </div>
+</div>
+
+<main class="wrap" id="main-wrap">
+
+  <!-- HERO: EXECUTIVE ZONE DIRECTORY -->
+  <section class="hero" id="tong-quan">
+    <h1>Kiến trúc Thẻ Tag 2 Tầng: Máy tự đo kỹ thuật + AI đọc ngữ cảnh</h1>
+    <div class="zone-nav-grid">
+      <div class="znav-card" style="--zc:#3b82f6" onclick="if(!editMode && !annoMode) jumpTo('#khu-1')">
+        <span class="znav-k">KHU 1</span>
+        <div class="znav-t">Tổng quan 3 lớp</div>
+        <div class="znav-s">Kiến trúc tổng thể &amp; so sánh bộ thẻ cũ với mới</div>
+      </div>
+      <div class="znav-card" style="--zc:#14b8a6" onclick="if(!editMode && !annoMode) jumpTo('#phan-a')">
+        <span class="znav-k">KHU 2</span>
+        <div class="znav-t">Phần A · Máy tự đo</div>
+        <div class="znav-s">10 thông số kỹ thuật &amp; màu sắc (0đ API)</div>
+      </div>
+      <div class="znav-card" style="--zc:#6366f1" onclick="if(!editMode && !annoMode) jumpTo('#phan-b')">
+        <span class="znav-k">KHU 3</span>
+        <div class="znav-t">Phần B · 7 Trục AI đọc</div>
+        <div class="znav-s">27 trường thẻ tag mô tả ngữ cảnh khóa chuẩn</div>
+      </div>
+      <div class="znav-card" style="--zc:#f59e0b" onclick="if(!editMode && !annoMode) jumpTo('#co-che-van-hanh')">
+        <span class="znav-k">KHU 4</span>
+        <div class="znav-t">Cơ chế Vận hành</div>
+        <div class="znav-s">5 bước chọn clip, 3 mức hình &amp; vòng lọc an toàn</div>
+      </div>
+      <div class="znav-card" style="--zc:#8b5cf6" onclick="if(!editMode && !annoMode) jumpTo('#co-che-tinh-diem')">
+        <span class="znav-k">KHU 5</span>
+        <div class="znav-t">Tính điểm 2 Bước</div>
+        <div class="znav-s">Thang điểm 100, ví dụ có số &amp; nối mạch mượt</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: 3-LAYER ARCHITECTURE -->
+  <section class="section zone zone-overview" id="khu-1">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Khu 1 · Bức tranh tổng thể</div>
+        <h2 class="sec-title"><span class="zone-pill">KHU 1</span> 1. Hệ thống vận hành theo 3 lớp độc lập</h2>
+      </div>
+    </div>
+
+    <div class="layer-grid">
+      <div class="layer-card" onclick="jumpTo('#phan-a')">
+        <span class="layer-step st-a">Lớp 1 · Phần A (Máy tự đo · 0đ)</span>
+        <h3>10 thông số kỹ thuật &amp; thị giác</h3>
+        <p style="margin-bottom:0">Đo trực tiếp từ file video: độ sáng, tương phản, bảng màu HEX thật, vùng trống đặt chữ, ranh giới cắt cảnh và độ rung viền nền.</p>
+      </div>
+      <div class="layer-card" onclick="jumpTo('#phan-b')">
+        <span class="layer-step st-b">Lớp 2 · Phần B (AI đọc 2 lượt)</span>
+        <h3>7 trục ngữ cảnh &amp; kiểm chéo</h3>
+        <p style="margin-bottom:0">AI chỉ đọc ảnh để gắn 27 trường thẻ tag khóa danh sách chuẩn (văn hóa, vị thế, sự kiện, con người...), rồi tự đối chiếu tiêu đề link để bắt mâu thuẫn.</p>
+      </div>
+      <div class="layer-card" onclick="jumpTo('#co-che-van-hanh')">
+        <span class="layer-step st-c">Lớp 3 · Vận hành &amp; Tính điểm</span>
+        <h3>Chọn clip 3 mức hình &amp; Chấm điểm 2 bước</h3>
+        <p style="margin-bottom:0">Chặn cứng thú vật, tín ngưỡng, sự kiện lệch và công trình sai vùng; chấm thang 100 theo Bậc 1 → 2 → 3 rồi tối ưu liền mạch chuỗi cảnh.</p>
+      </div>
+    </div>
+
+    <!-- Collapsible Quick Comparison: Old vs New -->
+    <div class="fold-box" id="fold-cmp">
+      <div class="fold-head" onclick="toggleFold('fold-cmp')">
+        <div class="fold-left">
+          <span class="fold-title">Điểm khác biệt cốt lõi: Bộ thẻ cũ vs. Bộ thẻ mới (v2.4.1)</span>
+          <span class="fold-sub">Bấm để mở bảng so sánh 5 điểm chính</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th style="width:19%">Khía cạnh</th>
+              <th style="width:39%">Cách làm cũ</th>
+              <th style="width:42%">Thiết kế mới (v2.4.1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Ngữ cảnh &amp; Văn hóa</strong></td>
+              <td class="cmp-old">Chỉ ghi chung "trong nhà / ngoài trời", không phân biệt vùng văn hóa, mức sống hay sự kiện.</td>
+              <td class="cmp-new">Tách rõ Vị thế (Bình dân/Cao cấp), 12 Vùng văn hóa, Vùng miền VN, Sự kiện, Tín ngưỡng và tách độc lập Con người khỏi Bối cảnh.</td>
+            </tr>
+            <tr>
+              <td><strong>Tính nhất quán nhãn</strong></td>
+              <td class="cmp-old">AI viết tự do nên cùng một cảnh có thể gọi nhiều kiểu khác nhau, khó lọc cứng khi dựng.</td>
+              <td class="cmp-new">Khóa cứng danh sách chọn (enum) cho toàn bộ trường phân loại; không rõ thì ghi "Không rõ", không đoán bừa.</td>
+            </tr>
+            <tr>
+              <td><strong>Độ tin cậy địa danh / món ăn</strong></td>
+              <td class="cmp-old">Dễ tin theo tiêu đề link gốc hoặc đoán bừa từ vài chi tiết nhỏ.</td>
+              <td class="cmp-new">Lượt 1 chỉ nhìn ảnh ghi dấu hiệu thật; Lượt 2 mới so với tiêu đề link (gộp 20 clip/lần) — lệch thì gắn cờ Mâu thuẫn chờ duyệt.</td>
+            </tr>
+            <tr>
+              <td><strong>Kiểm soát lỗi hình ảnh</strong></td>
+              <td class="cmp-old">Dễ lọt clip thú vật, chùa/tháp, bàn tiệc cưới vào bữa cơm gia đình, hoặc đồ ăn vào cảnh bệnh viện.</td>
+              <td class="cmp-new">Lọc cứng theo Sự kiện, Tín ngưỡng, Thú vật, Mức trang trọng và Hình cần tránh theo từng cảnh; nơi kho không có thì xuống thẳng Bậc 3 cảm xúc.</td>
+            </tr>
+            <tr>
+              <td><strong>Dữ liệu &amp; Mở rộng</strong></td>
+              <td class="cmp-old">Đổi model phải đọc lại video; sửa tay dễ bị ghi đè khi quét lại.</td>
+              <td class="cmp-new">Lưu sẵn ảnh trích (&lt; 1 GB), ghi rõ nguồn nhãn; nhãn Người duyệt được khóa cứng, AI không được phép ghi đè.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: PART A — 10 MACHINE-MEASURED METRICS -->
+  <section class="section zone zone-parta" id="phan-a">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Khu 2 · Lớp 1 · Chạy cục bộ trên máy · Chi phí 0đ</div>
+        <h2 class="sec-title"><span class="zone-pill">KHU 2</span> 2. Phần A — 10 Thông số Máy tự đo</h2>
+      </div>
+    </div>
+
+    <div class="parta-grid" id="parta-container"></div>
+
+    <div class="fold-box" id="fold-a-limit" style="margin-top:12px;">
+      <div class="fold-head" onclick="toggleFold('fold-a-limit')">
+        <div class="fold-left">
+          <span class="fold-title">Ứng dụng thực tế &amp; Giới hạn của Phần A (Tại sao vẫn cần Phần B?)</span>
+          <span class="fold-sub">Bấm để xem phân tích nhanh</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <div class="mech-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="mech-item">
+            <strong>Phần A giải quyết tốt những gì?</strong>
+            Chọn chính xác clip tối/dịu cho video kể chuyện đêm (không chói mắt), bắt clip tương phản cao làm điểm nhấn Intro, ghép chuỗi clip có bảng màu HEX ăn rơ, tìm vùng trống sạch để đặt tiêu đề, lọc clip rung máy và bỏ khúc màn hình đen — hoàn toàn miễn phí.
+          </div>
+          <div class="mech-item">
+            <strong>Giới hạn nếu chỉ có Phần A</strong>
+            Máy đo chỉ nhìn thấy điểm ảnh, không hiểu trong hình là <em>bữa cơm gia đình</em> hay <em>tiệc cưới phương Tây</em>, là <em>bún bò Huế</em> hay <em>phở</em>, có <em>nhà thờ/chùa</em> hay <em>người nước ngoài lộ rõ mặt</em> không. Vì vậy cần Phần B (7 trục ngữ cảnh) ở ngay dưới đây.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: PART B — 7 AXES (INTERACTIVE PROGRESSIVE DISCLOSURE) -->
+  <section class="section zone zone-partb" id="phan-b">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title"><span class="zone-pill">KHU 3</span> 3. Phần B — 7 Trục Mô tả Ngữ cảnh (27 trường thẻ tag mô tả)</h2>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-box" id="search-input" placeholder="Tìm nhanh trường thẻ tag hoặc nhãn... (VD: cưới, chùa, văn hóa, mặt, bình dân, bố cục)" oninput="applyFilter()" />
+      <div class="filter-pills" id="axis-pills"></div>
+    </div>
+
+    <div id="partb-container"></div>
+    <div class="empty-search" id="empty-search">Không tìm thấy trường thẻ tag hoặc nhãn nào khớp từ khóa vừa nhập.</div>
+  </section>
+
+  <!-- SECTION 4: OPERATIONAL WORKFLOW (5 STEPS + RULES) -->
+  <section class="section zone zone-ops" id="co-che-van-hanh">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Khu 4 · Lớp 3A · Quy trình chạy thực tế cho một truyện</div>
+        <h2 class="sec-title"><span class="zone-pill">KHU 4</span> 4. Cơ chế Vận hành Chọn clip (5 bước)</h2>
+      </div>
+    </div>
+
+    <div class="pipe-grid" id="pipe-container"></div>
+    <div class="pipe-detail-panel" id="pipe-detail"></div>
+
+    <!-- Operational Rule Drawer 0: 3 Tiers Explanation (#13) -->
+    <div class="fold-box" id="fold-op-3bac">
+      <div class="fold-head" onclick="toggleFold('fold-op-3bac')">
+        <div class="fold-left">
+          <span class="fold-title">Giải thích: 3 mức hình ưu tiên (Bậc 1 – Bậc 2 – Bậc 3) là gì và dùng để làm gì?</span>
+          <span class="fold-sub">Cách máy xoay xở thông minh khi kho footage không có đúng cảnh truyện tả</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <p style="margin:12px 0 8px;color:var(--text-2);font-size:13.4px;">
+          Kho footage thực tế không thể có đủ 100% mọi địa danh hay bối cảnh trong truyện (như bệnh viện, phòng khám, ngôi nhà cụ thể). Vì vậy với mỗi cảnh, AI chuẩn bị sẵn <strong>3 phương án tìm hình từ sát nhất đến gợi cảm xúc</strong> để máy tìm lần lượt mà không chọn bừa hình sai:
+        </p>
+        <div class="mech-grid">
+          <div class="mech-item">
+            <strong>Bậc 1 · Đúng thẳng sự kiện / đối tượng</strong>
+            Tìm chính xác thứ truyện đang nhắc tới (VD: bữa tiệc cưới ở Huế, tô bún bò, quán cà phê, phố đêm Sài Gòn). Nếu kho có clip đạt chuẩn thì lấy ngay ở bậc này.
+          </div>
+          <div class="mech-item">
+            <strong>Bậc 2 · Chi tiết trung lập (từ kho đang có)</strong>
+            Khi kho không có đúng cảnh Bậc 1, máy tự hạ xuống lấy chi tiết cận hoặc bối cảnh trung lập không bị lệch vùng miền (VD: bàn gỗ ấm, tách trà nóng, hiên nhà hiện đại).
+          </div>
+          <div class="mech-item">
+            <strong>Bậc 3 · Không khí &amp; cảm xúc (từ kho đang có)</strong>
+            Dùng khi bối cảnh kho hoàn toàn không có (bệnh viện, phòng khám...) — máy chuyển sang hình gợi đúng tâm trạng như mưa ngoài cửa sổ, đèn đường đêm vắng, bóng lưng đi một mình, trời xám u ám.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operational Rule Drawer 1: Safety Filters & Pending Review -->
+    <div class="fold-box" id="fold-op-filter">
+      <div class="fold-head" onclick="toggleFold('fold-op-filter')">
+        <div class="fold-left">
+          <span class="fold-title">Vòng lọc an toàn, Trạng thái "Chờ duyệt" &amp; Không bao giờ bỏ trống cảnh</span>
+          <span class="fold-sub">Khi nào loại, khi nào chờ duyệt, và quy tắc nới lỏng theo tỷ lệ tái sử dụng</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <div class="mech-grid">
+          <div class="mech-item">
+            <strong>4 nguyên tắc kiểm soát toàn cục</strong>
+            (1) Người dùng đã bấm loại clip; (2) <strong>Trùng clip giữa các kênh đăng cùng một truyện: được nới lỏng linh hoạt theo tỷ lệ tái sử dụng cho phép</strong> (ưu tiên ưu đãi clip mới trước, không khóa cứng tuyệt đối 100%); (3) Sai chữ viết/thị trường mục tiêu; (4) Tôn giáo trái với truyện/thị trường. Riêng (3) và (4) nếu chỉ do AI đoán, chưa người duyệt → đưa vào <strong>Chờ duyệt</strong> (hiện lý do, khôi phục được).
+          </div>
+          <div class="mech-item">
+            <strong>Chốt chặn rủi ro theo từng cảnh (v2.4.1)</strong>
+            <strong>Bỏ lọc cứng Tâm lý</strong> (chỉ cộng điểm nhẹ để không bị tụt kho còn vài clip). Thay bằng chặn cứng: <strong>Thú vật</strong> (trừ khi truyện nhắc), <strong>Sự kiện lệch</strong> (cưới/Noel), <strong>Tín ngưỡng</strong> (chùa/tháp/nhà thờ), <strong>Công trình/địa danh sai vùng</strong> (kiểm cả tiêu đề link bằng từ nguyên vẹn), <strong>Mức trang trọng</strong> và <strong>Hình cần tránh</strong>.
+          </div>
+          <div class="mech-item">
+            <strong>Không cảnh nào bị trống</strong>
+            Clip bị loại ở một cảnh vẫn nằm trong kho cho cảnh khác. Nếu sau lọc số ứng viên ít hơn số clip cần (<code>độ dài / 13s</code>), máy tự nới dần giãn lặp và hạ xuống Bậc 3 cảm xúc nhưng <strong>vẫn giữ nguyên các chốt an toàn</strong>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operational Rule Drawer 2: 3 Scene Modes -->
+    <div class="fold-box" id="fold-op-modes">
+      <div class="fold-head" onclick="toggleFold('fold-op-modes')">
+        <div class="fold-left">
+          <span class="fold-title">Cách xử lý 3 loại tình huống thực tế (Cảnh trọng tâm · Cảnh nền · Nơi kho không có)</span>
+          <span class="fold-sub">Phù hợp thực tế kho footage quốc tế ít cảnh đặc thù vùng miền</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th style="width:22%">Loại cảnh</th>
+              <th style="width:42%">Quy tắc chọn clip</th>
+              <th style="width:36%">Ví dụ thực tế</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="field-btn fb-ops sm" style="cursor:default;">Cảnh trọng tâm</span><br/><span class="fold-sub">Nhắc rõ sự kiện, địa danh, món ăn, nghi lễ hoặc cao trào</span></td>
+              <td>Chọn <strong>1–2 clip chính</strong> chấm chặt theo đủ tiêu chí (kèm khóa lệch văn hóa), đặt đúng mốc giây truyện nhắc tới. Tìm tuần tự <strong>Bậc 1 → Bậc 2 → Bậc 3</strong>. Các clip còn lại để phủ đủ độ dài cảnh chấm theo luật nhẹ của Cảnh nền nhưng cùng không khí.</td>
+              <td>Cảnh bữa cơm gia đình (<em>mức thân mật gia đình</em>): ưu tiên bàn ăn nhỏ, tách trà nóng, đèn vàng ấm — chặn bàn tiệc cưới, rượu vang nâng ly.</td>
+            </tr>
+            <tr>
+              <td><span class="field-btn fb-ops sm" style="cursor:default;">Cảnh nền</span><br/><span class="fold-sub">Dẫn chuyện, miêu tả chuyển tiếp</span></td>
+              <td><strong>0 lượt AI</strong> — máy tự rải clip đủ độ dài (<code>độ dài / 13s</code>). Chỉ xét chủ đề/không khí phù hợp, không sai văn hóa/công trình, giữ tỷ lệ tái sử dụng hợp lý, không lặp gần. <em>Bỏ qua cỡ cảnh, bố cục, quy mô, bản sắc, nhịp</em>; nhãn <code>Không rõ</code> vẫn dùng bình thường.</td>
+              <td>Đoạn kể cuộc sống thường ngày ở Sài Gòn: rải cảnh phố đêm TP.HCM, con đường vắng, hàng cây, hiên nhà trung lập.</td>
+            </tr>
+            <tr>
+              <td><span class="field-btn fb-ops sm" style="cursor:default;">Nơi kho KHÔNG có</span><br/><span class="fold-sub">Bệnh viện, phòng khám, công an, phòng ngủ</span></td>
+              <td>Nhảy <strong>thẳng xuống Bậc 3</strong> theo cảm xúc lo âu / đau buồn từ những hình kho đang có (mưa ngoài cửa sổ, phố đêm vắng, người đi một mình bóng lưng, trời xám). <strong>Tuyệt đối không lấp bằng đồ ăn, thức uống, ly rượu hay cặp đôi ôm nhau.</strong></td>
+              <td>Cảnh đưa em gái đi khám bệnh viện / phòng khám siêu âm: chuyển thẳng sang hình không khí tối, tĩnh lặng, lo âu thay vì chọn bừa đồ ăn cho đủ số.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Operational Rule Drawer 3: 2-Pass Tagging & Source Governance -->
+    <div class="fold-box" id="fold-m1">
+      <div class="fold-head" onclick="toggleFold('fold-m1')">
+        <div class="fold-left">
+          <span class="fold-title">Quy trình gắn thẻ 2 lượt &amp; Thứ tự bảo vệ nguồn dữ liệu</span>
+          <span class="fold-sub">Chống đoán bừa, tiết kiệm chi phí và không làm hỏng dữ liệu cũ</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <div class="mech-grid">
+          <div class="mech-item">
+            <strong>1. Tách 2 lượt gắn thẻ độc lập</strong>
+            Lượt 1 chỉ gửi ảnh (không gửi tiêu đề link hay tên thư mục) để AI nhìn trung thực. Lượt 2 chỉ gửi chữ, gộp <strong>20 clip / 1 lượt gọi</strong> để so tiêu đề link và bắt mâu thuẫn địa danh/món ăn.
+          </div>
+          <div class="mech-item">
+            <strong>2. Thứ tự ưu tiên nguồn nhãn</strong>
+            <strong>Người duyệt (khóa cứng)</strong> &gt; Máy đo / Chủ đề gốc &gt; AI đã đối chiếu &gt; Giả thuyết từ tiêu đề link. Mọi nhãn do người sửa tay sẽ không bao giờ bị AI ghi đè.
+          </div>
+          <div class="mech-item">
+            <strong>3. Đồng bộ máy &amp; Sheet an toàn</strong>
+            File trên máy là bản gốc duy nhất; Sheet giữ nguyên các cột cũ A–P và chỉ nối thêm cột xem mới 1 chiều ở cuối. Lỗi tiếng Việt mất dấu được code tự phát hiện và chạy lại.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: 2-STEP SCORING ENGINE (SCALE 100) -->
+  <section class="section zone zone-score" id="co-che-tinh-diem">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">Khu 5 · Lớp 3B · Minh bạch hóa cách máy xếp hạng &amp; ra quyết định</div>
+        <h2 class="sec-title"><span class="zone-pill">KHU 5</span> 5. Cơ chế Tính điểm 2 Bước (Thang 100)</h2>
+      </div>
+    </div>
+
+    <!-- 3-Card Scoring Overview -->
+    <div class="score-sum-grid">
+      <div class="score-sum-card">
+        <span class="cnt-badge">Bước 1 · Hợp cảnh truyện</span>
+        <div class="big-eq">Thang 100 · Ngưỡng ≥ 55đ</div>
+        <p>Máy chấm từng trường thẻ tag theo <strong>thang 4 mức</strong> (tách khỏi bảng 5 mức của Người), nhân trọng số 5 tiêu chí. <strong>Cảnh trọng tâm</strong> đòi hỏi đồng thời <strong>Nội dung ≥ 2,0</strong> và không bị khóa lệch văn hóa.</p>
+      </div>
+      <div class="score-sum-card">
+        <span class="cnt-badge">Tự chọn hay nhờ AI chốt</span>
+        <div class="big-eq">Chênh lệch điểm ≥ 10đ</div>
+        <p>Nếu clip được chọn cuối cùng hơn clip xếp ngay sau đó từ <strong>10 điểm</strong> trở lên → <strong>Máy tự chọn luôn</strong> (không tốn thêm AI). Nếu điểm quá sát nhau (&lt; 10đ) → gom vào <strong>1 lượt AI chốt cuối</strong>.</p>
+      </div>
+      <div class="score-sum-card">
+        <span class="cnt-badge">Bước 2 · Liền mạch chuỗi</span>
+        <div class="big-eq">Cách ≥ 8 clip · Êm màu sáng</div>
+        <p>Sau khi Bước 1 chọn xong ứng viên, Bước 2 xếp thứ tự để mượt độ sáng, nhiệt màu, bảng màu HEX và thời gian; kiểm soát trùng lặp theo tỷ lệ tái sử dụng cho phép giữa các kênh.</p>
+      </div>
+    </div>
+
+    <!-- Scoring Drawer 1: 4-Level Scale & Weights -->
+    <div class="fold-box" id="fold-sc-scale">
+      <div class="fold-head" onclick="toggleFold('fold-sc-scale')">
+        <div class="fold-left">
+          <span class="fold-title">Thang 4 mức của Máy (tách khỏi Bảng 5 mức của Người) &amp; Công thức trọng số</span>
+          <span class="fold-sub">Vì sao không dùng thang 5 mức cho máy và cách quy đổi điểm 0–4 về thang 100</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <p style="margin:12px 0 6px;color:var(--text-2);font-size:13.4px;">
+          <strong>Lý do tách thang:</strong> Ở bảng 5 mức (<code>KĐ=0, CCG=1, Đạt=2, Vượt=3, XS=4</code>), một clip đạt chuẩn ở cả 5 tiêu chí chỉ được <code>50/100</code> — bị rớt oan dưới ngưỡng <code>55</code>. Vì vậy <strong>máy chạy thang 4 mức</strong> để chấm tự động, còn <strong>bảng 5 mức chỉ dùng cho con người</strong> đánh giá nghiệm thu sản phẩm.
+        </p>
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th style="width:20%">Nhóm tiêu chí</th>
+              <th style="width:20%">Mức 4 điểm</th>
+              <th style="width:20%">Mức 2 điểm</th>
+              <th style="width:20%">Mức 1,5 / 1 điểm</th>
+              <th style="width:20%">Mức 0 điểm</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Riêng Nội dung</strong><br/><span class="fold-sub">Trọng số mặc định: 35%<br/>(Ngưỡng sàn ≥ 2,0)</span></td>
+              <td class="cmp-new"><strong>Đúng sự kiện / đối tượng cần</strong> (đúng địa danh, món ăn, nghi lễ, nhân vật)</td>
+              <td><strong>Đúng chủ đề</strong> (đúng loại hình cần nhưng còn chung chung)</td>
+              <td><strong>1,0đ: Chỉ đúng nhóm lớn</strong> (cùng 1 trong 12 nhóm nhưng chưa sát cảnh)</td>
+              <td class="cmp-old"><strong>Lạc hoàn toàn</strong> (không chọn cho cảnh này, clip vẫn ở kho)</td>
+            </tr>
+            <tr>
+              <td><strong>Các trường thẻ tag còn lại</strong><br/><span class="fold-sub">Vị thế &amp; Văn hóa (25%)<br/>Tâm lý (15% / cộng nhẹ)<br/>Thị giác (15%) · Kỹ thuật (10%)</span></td>
+              <td class="cmp-new"><strong>Khớp hoàn toàn</strong> (hoặc đúng Trung tính/Trung lập khi cảnh cần đúng thứ đó; Bậc 2–3 không trừ điểm trung lập)</td>
+              <td><strong>Gần đúng</strong> (lệch nhẹ sắc thái, hoặc hơi sáng/tối nhưng hậu kỳ chỉnh được)</td>
+              <td><strong>1,5đ: Không rõ / Trung lập</strong> (khi cảnh cần nét riêng khác — tính trung tính, không phạt)</td>
+              <td class="cmp-old"><strong>Trái ngược</strong> (ngược yêu cầu; riêng chế độ <em>Tương phản</em> không trừ điểm khác vị thế)</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="formula-box">
+          <strong>Điểm Bước 1 (Thang 100)</strong> = Tổng 5 tiêu chí của <code>(Điểm TB tiêu chí / 4) × Trọng số</code>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:4px;">
+            Trọng số mặc định Cảnh trọng tâm: <strong>Nội dung 35</strong> · <strong>Vị thế &amp; Văn hóa 25</strong> · <strong>Tâm lý 15</strong> · <strong>Thị giác 15</strong> · <strong>Kỹ thuật 10</strong> (Tổng = 100). Khi chưa nhập Hồ sơ Kênh, dùng trọng số mặc định theo loại dự án và thị trường Việt Nam.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoring Drawer 2: Worked Example A vs B vs C -->
+    <div class="fold-box" id="fold-sc-ex">
+      <div class="fold-head" onclick="toggleFold('fold-sc-ex')">
+        <div class="fold-left">
+          <span class="fold-title">Ví dụ có số đầy đủ: Cảnh trọng tâm 39 giây "Tiệc cưới sang trọng ở Huế" (Clip A vs B vs C)</span>
+          <span class="fold-sub">Minh họa quy tắc khóa lệch văn hóa, chọn clip chính và rải clip đệm</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <p style="margin:12px 0 8px;color:var(--text-2);font-size:13.4px;">
+          <strong>Đề bài:</strong> Cảnh trọng tâm dài <strong>39 giây</strong> → cần <code>39 / 13 = 3 clip</code>, gồm <strong>1 clip chính</strong> đặt đúng câu nhắc tiệc cưới và <strong>2 clip đệm</strong> cùng không khí. Yêu cầu: <em>Việt Nam – Miền Trung · Cao cấp · Ngoài trời · Gia đình ấm áp</em> (chế độ <em>Đồng điệu</em>).
+        </p>
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Ứng viên</th>
+              <th>Nội dung (35%)</th>
+              <th>Vị thế &amp; Văn hóa (25%)</th>
+              <th>Tâm lý (15%)</th>
+              <th>Thị giác (15%)</th>
+              <th>Kỹ thuật (10%)</th>
+              <th>Tổng &amp; Kết luận</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Clip A</strong><br/><span class="fold-sub">Tiệc cưới resort Huế, nhóm nhỏ ấm áp</span></td>
+              <td>4,0đ → <strong>35,00</strong></td>
+              <td>(4+4+4+2)/4 = 3,5đ → <strong>21,88</strong></td>
+              <td>4,0đ → <strong>15,00</strong></td>
+              <td>4,0đ → <strong>15,00</strong></td>
+              <td>4,0đ → <strong>10,00</strong></td>
+              <td class="cmp-new"><strong>96,88 / 100</strong><br/>Hạng 1 (Hợp lệ)</td>
+            </tr>
+            <tr>
+              <td><strong>Clip B</strong><br/><span class="fold-sub">Bàn tiệc sang ngoài trời, văn hóa Không rõ</span></td>
+              <td>2,0đ → <strong>17,50</strong></td>
+              <td>(4+1,5+4+1,5)/4 = 2,75đ → <strong>17,19</strong></td>
+              <td>2,0đ → <strong>7,50</strong></td>
+              <td>2,0đ → <strong>7,50</strong></td>
+              <td>4,0đ → <strong>10,00</strong></td>
+              <td><strong>59,69 / 100</strong><br/>Hạng 2 (Đạt ≥ 55)</td>
+            </tr>
+            <tr>
+              <td><strong>Clip C</strong><br/><span class="fold-sub">Tiệc cưới kiểu Tây, khách Âu–Mỹ, quay rất đẹp</span></td>
+              <td>4,0đ → <strong>35,00</strong></td>
+              <td>(4+<strong>0</strong>+4+4)/4 = 3,0đ → <strong>18,75</strong></td>
+              <td>4,0đ → <strong>15,00</strong></td>
+              <td>4,0đ → <strong>15,00</strong></td>
+              <td>4,0đ → <strong>10,00</strong></td>
+              <td class="cmp-old"><strong>93,75 → BỊ KHÓA</strong><br/>Lệch văn hóa cảnh trọng tâm</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="axis-note">
+          <strong>Chốt kết quả tự động:</strong> Sau khi khóa Clip C vì lệch văn hóa (dù quay đẹp 93,75đ), bảng hợp lệ còn Clip A (<code>96,88</code>) và Clip B (<code>59,69</code>). Vì cần 1 clip chính và clip đứng thứ 1 hơn clip đứng thứ 2 tới <code>37,19 điểm (≥ 10đ)</code> → <strong>Máy tự chọn Clip A</strong> (không tốn thêm AI Lượt 2). <strong>2 clip còn lại</strong> được máy rải theo luật Cảnh nền cùng không khí ấm áp, sang trọng.
+        </div>
+      </div>
+    </div>
+
+    <!-- Scoring Drawer 3: Step 2 Continuity & Dedup -->
+    <div class="fold-box" id="fold-sc-step2">
+      <div class="fold-head" onclick="toggleFold('fold-sc-step2')">
+        <div class="fold-left">
+          <span class="fold-title">Bước 2 — Tối ưu liền mạch chuỗi cảnh &amp; Quản lý tỷ lệ tái sử dụng</span>
+          <span class="fold-sub">Cách giữ cả video mượt mắt và cân bằng tái sử dụng footage giữa các kênh</span>
+        </div>
+        <span class="chev">▼</span>
+      </div>
+      <div class="fold-body">
+        <div class="mech-grid">
+          <div class="mech-item">
+            <strong>1. Lịch sử theo Truyện &amp; Kênh (nới lỏng theo tỷ lệ)</strong>
+            Lưu <code>{Mã clip, Mã truyện, Tên kênh, Ngày dùng}</code> (mã truyện không kèm tên MC). Ưu tiên dùng clip mới khi đăng sang kênh khác và <strong>nới lỏng linh hoạt theo tỷ lệ tái sử dụng cho phép</strong> thay vì khóa cứng hoàn toàn.
+          </div>
+          <div class="mech-item">
+            <strong>2. Giãn lặp trong cùng video</strong>
+            Trong cùng một video dài, được phép lặp lại clip nếu cần nhưng bắt buộc cách nhau <strong>ít nhất 8 clip</strong> và bị trừ điểm ưu tiên nếu đã xuất hiện nhiều lần để giữ sự đa dạng hình ảnh.
+          </div>
+          <div class="mech-item">
+            <strong>3. Mượt sáng – màu – thời gian</strong>
+            Ưu tiên nối hai clip liền kề có độ lệch Độ sáng, Nhiệt màu và Bảng màu HEX nhỏ; giữ mạch Thời gian tự nhiên (chiều → hoàng hôn → đêm) và ổn định Bản sắc phong cách trong cùng phân đoạn.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>Hệ thống Thẻ Tag Footage · Phiên bản thiết kế v2.4.1 · Tài liệu trình bày tương tác nội bộ</span>
+    <span>Mẹo rà soát: Bấm <strong>🎯 Khoanh nhận xét</strong> để kéo thả chuột bất kỳ chỗ nào (thiết kế, cắt giảm, đổi từ) · Hoặc <strong>bôi đen đoạn chữ bất kỳ</strong> để góp ý ngay · Bấm <strong>✏️ Sửa chữ</strong> để chỉnh trực tiếp.</span>
+  </footer>
+</main>
+
+<!-- Drag Selection Marquee & Floating Text-Selection Button & Annotation Popover -->
+<div id="anno-marquee"></div>
+<button type="button" id="sel-float-btn" onmousedown="event.preventDefault()" onclick="createAnnotationFromSelection()">💬 Nhận xét đoạn chữ này</button>
+
+<div class="anno-popover" id="anno-popover" onclick="event.stopPropagation()">
+  <div class="ap-head">
+    <span class="ap-title" id="ap-title">Nhận xét #1</span>
+    <button type="button" class="cmt-mini-btn" onclick="closePopover()">Đóng ✕</button>
+  </div>
+  <div class="ap-cats" id="ap-cats"></div>
+  <div class="ap-quote" id="ap-quote"></div>
+  <textarea class="ap-ta" id="ap-ta" placeholder="Ghi rõ điều cần sửa (VD: đổi màu nhạt hơn, cắt bớt phần này, đổi từ ngữ cho gọn hơn...) — Ctrl+Enter để lưu"></textarea>
+  <div class="ap-foot">
+    <button type="button" class="cmt-mini-btn del" onclick="deleteActiveAnno()">🗑 Xóa vùng này</button>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <span style="font-size:11.5px;color:var(--muted);">Tự lưu</span>
+      <button type="button" class="cmt-mini-btn save" onclick="closePopover()">Lưu &amp; Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- Slide-over Comment Summary Drawer -->
+<div class="drawer-mask" id="drawer-mask" onclick="toggleDrawer(false)"></div>
+<aside class="drawer" id="cmt-drawer">
+  <div class="drawer-head">
+    <h3>💬 Tổng hợp Nhận xét &amp; Yêu cầu sửa</h3>
+    <button type="button" class="btn-ghost" onclick="toggleDrawer(false)">Đóng ✕</button>
+  </div>
+  <div class="drawer-actions">
+    <button type="button" class="ab-btn primary" onclick="copyAllComments()">📋 Sao chép gửi AI sửa</button>
+    <button type="button" class="eb-btn" onclick="loadFromCloud(true)">↻ Tải mới nhất</button>
+    <button type="button" class="eb-btn" onclick="toggleHideAnnos()" id="btn-hide-annos-2">👁 Ẩn khung</button>
+    <button type="button" class="eb-btn" onclick="exportCommentsJSON()">⬇ Tải JSON</button>
+    <button type="button" class="eb-btn" onclick="exportEditedHTML()">💾 Xuất HTML</button>
+    <button type="button" class="eb-btn" style="color:#be123c;border-color:#fca5a5;" onclick="clearAllComments()">Xóa hết</button>
+  </div>
+  <div class="drawer-filter" id="drawer-filter"></div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<script>
+// === DÁN ĐƯỜNG LINK APPS SCRIPT WEB APP CỦA BẠN VÀO DÒNG DƯỚI ĐÂY ===
+const SYNC_URL = "https://script.google.com/macros/s/AKfycbzTvpOTpbkYyx_8FGCKlG15MBhEyFt17ofCN3EDeUHbm4hh4dgOZlRZ_PG6JA-Ra2_jaA/exec";
+
+const EMBEDDED_STATE = /*__STATE_START__*/{"edits":{},"annotations":[]}/*__STATE_END__*/;
+const LS_EDITS_KEY = "tag_pres_v24_edits_v1";
+const LS_ANNOS_KEY = "tag_pres_v24_annos_v2";
+
+let syncTimer = null;
+let hasUnsentChanges = false;
+
+function isCloudConfigured() {
+  return typeof SYNC_URL === "string" && SYNC_URL.startsWith("https://script.google.com/");
+}
+
+function setSyncStatus(cls, text) {
+  const el = document.getElementById("sync-pill");
+  if (!el) return;
+  el.className = "sync-pill" + (cls ? " " + cls : "");
+  el.textContent = text;
+}
+
+function saveToCloudNow() {
+  if (!isCloudConfigured()) return;
+  hasUnsentChanges = false;
+  setSyncStatus("saving", "⏳ Đang lưu...");
+  const payload = JSON.stringify({ edits: editsMap, annotations: annotations });
+  fetch(SYNC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: payload
+  })
+    .then(r => r.json())
+    .then(res => {
+      if (res && res.ok) {
+        const hhmm = (res.updated_at || "").slice(11, 16);
+        setSyncStatus("ok", "☁️ Đã lưu" + (hhmm ? " " + hhmm : ""));
+      } else {
+        setSyncStatus("err", "⚠️ Lưu tạm trên máy");
+      }
+    })
+    .catch(() => {
+      setSyncStatus("err", "⚠️ Mất mạng · Lưu tạm");
+    });
+}
+
+function scheduleCloudSave() {
+  if (!isCloudConfigured()) {
+    setSyncStatus("", "💾 Lưu cục bộ");
+    return;
+  }
+  hasUnsentChanges = true;
+  setSyncStatus("saving", "⏳ Chờ lưu...");
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(saveToCloudNow, 900);
+}
+
+function applyLoadedCloudState(data) {
+  if (!data || !data.ok) return;
+  editsMap = data.edits || {};
+  annotations = Array.isArray(data.annotations) ? data.annotations : [];
+  try {
+    localStorage.setItem(LS_EDITS_KEY, JSON.stringify(editsMap));
+    localStorage.setItem(LS_ANNOS_KEY, JSON.stringify(annotations));
+  } catch (e) {}
+  // Cho phep bind lai cac vung tinh theo du lieu moi nhat tu cloud
+  document.querySelectorAll("[data-edit-id]").forEach(el => { delete el.dataset.editBound; });
+  renderAllDynamic();
+  bindEditableEvents(document);
+  renderAnnotations();
+  updateCommentCountBadge();
+  if (document.getElementById("cmt-drawer").classList.contains("open")) renderDrawer();
+}
+
+function loadFromCloud(manual) {
+  if (!isCloudConfigured()) {
+    setSyncStatus("", "💾 Lưu cục bộ");
+    if (manual) alert("Chưa gắn link Apps Script vào biến SYNC_URL trong file index.html.");
+    return;
+  }
+  setSyncStatus("saving", "⏳ Đang tải...");
+  fetch(SYNC_URL + "?t=" + Date.now())
+    .then(r => r.json())
+    .then(data => {
+      if (data && data.ok) {
+        applyLoadedCloudState(data);
+        const hhmm = (data.updated_at || "").slice(11, 16);
+        setSyncStatus("ok", "☁️ Đã đồng bộ" + (hhmm ? " " + hhmm : ""));
+      } else {
+        setSyncStatus("err", "⚠️ Lỗi tải dữ liệu");
+      }
+    })
+    .catch(() => {
+      setSyncStatus("err", "⚠️ Không kết nối được");
+    });
+}
+
+// Dam bao khong mat du lieu neu nguoi dung tat tab ngay sau khi go xong
+window.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && hasUnsentChanges && isCloudConfigured()) {
+    clearTimeout(syncTimer);
+    hasUnsentChanges = false;
+    const blob = new Blob([JSON.stringify({ edits: editsMap, annotations: annotations })], { type: "text/plain;charset=utf-8" });
+    if (navigator.sendBeacon) navigator.sendBeacon(SYNC_URL, blob);
+  }
+});
+
+const ANNO_CATS = [
+  { id: "design",  label: "🎨 Thiết kế / Bố cục", color: "#e11d48", bg: "rgba(225,29,72,0.11)",  bgHi: "rgba(225,29,72,0.2)" },
+  { id: "trim",    label: "✂️ Cắt giảm / Bỏ",     color: "#d97706", bg: "rgba(217,119,6,0.12)",  bgHi: "rgba(217,119,6,0.22)" },
+  { id: "wording", label: "✍️ Đổi ngôn từ",       color: "#2563eb", bg: "rgba(37,99,235,0.11)",  bgHi: "rgba(37,99,235,0.2)" },
+  { id: "logic",   label: "➕ Bổ sung / Sửa ý",   color: "#7c3aed", bg: "rgba(124,58,237,0.11)", bgHi: "rgba(124,58,237,0.2)" }
+];
+const CAT_MAP = Object.fromEntries(ANNO_CATS.map(c => [c.id, c]));
+
+let editsMap = {};
+let annotations = [];
+let editMode = false;
+let annoMode = false;
+let hideAnnos = true;
+let activeAnnoId = null;
+let drawerCatFilter = "ALL";
+let pendingSelInfo = null;
+
+function loadSavedState() {
+  try {
+    const lsE = JSON.parse(localStorage.getItem(LS_EDITS_KEY) || "{}");
+    const lsA = JSON.parse(localStorage.getItem(LS_ANNOS_KEY) || "null");
+    editsMap = Object.assign({}, EMBEDDED_STATE.edits || {}, lsE);
+    annotations = Array.isArray(lsA) ? lsA : (Array.isArray(EMBEDDED_STATE.annotations) ? EMBEDDED_STATE.annotations : []);
+  } catch (e) {
+    editsMap = Object.assign({}, EMBEDDED_STATE.edits || {});
+    annotations = Array.isArray(EMBEDDED_STATE.annotations) ? EMBEDDED_STATE.annotations : [];
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_EDITS_KEY, JSON.stringify(editsMap));
+    localStorage.setItem(LS_ANNOS_KEY, JSON.stringify(annotations));
+  } catch (e) {}
+  updateCommentCountBadge();
+  scheduleCloudSave();
+}
+
+function getVal(id, fallback) {
+  return (editsMap[id] !== undefined && editsMap[id] !== null) ? editsMap[id] : fallback;
+}
+
+function bindEditableEvents(root) {
+  (root || document).querySelectorAll("[data-edit-id]").forEach(el => {
+    const id = el.dataset.editId;
+    if (editsMap[id] !== undefined && el.dataset.editBound !== "applied") {
+      if (el.dataset.editHtml === "1") el.innerHTML = editsMap[id];
+      else el.textContent = editsMap[id];
+      el.dataset.editBound = "applied";
+    }
+    el.contentEditable = editMode ? "true" : "false";
+    if (!el.dataset.evWired) {
+      el.dataset.evWired = "1";
+      el.addEventListener("click", e => { if (editMode) e.stopPropagation(); });
+      el.addEventListener("input", () => {
+        if (!editMode) return;
+        editsMap[id] = (el.dataset.editHtml === "1") ? el.innerHTML : el.textContent;
+        saveState();
+      });
+    }
+  });
+}
+
+function toggleEditMode() {
+  if (!editMode && annoMode) toggleAnnoMode();
+  editMode = !editMode;
+  document.body.classList.toggle("edit-mode", editMode);
+  const btn = document.getElementById("btn-edit-mode");
+  btn.classList.toggle("btn-edit-on", editMode);
+  btn.textContent = editMode ? "✏️ Đang sửa (Xong)" : "✏️ Sửa chữ";
+  hideSelFloatBtn();
+  bindEditableEvents(document);
+}
+
+function setHideAnnos(hide) {
+  hideAnnos = !!hide;
+  document.body.classList.toggle("hide-annos", hideAnnos);
+  if (hideAnnos) closePopover();
+  const txt = hideAnnos ? "👁 Hiện khung" : "👁 Ẩn khung";
+  const b1 = document.getElementById("btn-hide-annos");
+  const b2 = document.getElementById("btn-hide-annos-2");
+  if (b1) b1.textContent = txt;
+  if (b2) b2.textContent = txt;
+}
+
+function toggleAnnoMode() {
+  if (!annoMode && editMode) toggleEditMode();
+  annoMode = !annoMode;
+  document.body.classList.toggle("anno-mode", annoMode);
+  const btn = document.getElementById("btn-anno-mode");
+  btn.classList.toggle("btn-anno-on", annoMode);
+  btn.textContent = annoMode ? "🎯 Đang khoanh (ESC thoát)" : "🎯 Khoanh nhận xét";
+  // Tu dong hien khung khi bat che do nhan xet, va TU DONG AN KHUNG khi thoat ra xem phan khac
+  setHideAnnos(!annoMode);
+  hideSelFloatBtn();
+}
+
+function toggleHideAnnos() {
+  setHideAnnos(!hideAnnos);
+}
+
+function resetEdits() {
+  if (!confirm("Khôi phục toàn bộ nội dung chữ về bản gốc ban đầu? (Các khung nhận xét vẫn được giữ nguyên)")) return;
+  editsMap = {};
+  try { localStorage.removeItem(LS_EDITS_KEY); } catch (e) {}
+  location.reload();
+}
+
+function updateCommentCountBadge() {
+  const cnt = annotations.length;
+  const b = document.getElementById("btn-cmt-drawer");
+  if (b) b.textContent = `💬 Nhận xét (${cnt})`;
+}
+
+// === TIM NEO ANCHOR THONG MINH (KHONG TROT KHI MO/DONG ACCORDION) ===
+function detectAnchorAndZone(clientX, clientY, boxRect) {
+  const el = document.elementFromPoint(clientX, clientY);
+  let zoneName = "Toàn trang";
+  if (el) {
+    const hero = el.closest(".hero");
+    const zone = el.closest(".zone");
+    if (hero) zoneName = "Mở đầu · Tổng quan & KPI";
+    else if (zone) {
+      const h2 = zone.querySelector(".sec-title");
+      zoneName = h2 ? h2.textContent.replace(/\s+/g, " ").trim() : "Khu nội dung";
+    }
+  }
+
+  let anchorEl = document.getElementById("main-wrap");
+  let anchorSel = "#main-wrap";
+  let openParentId = "";
+  let anchorLabel = zoneName;
+
+  if (el) {
+    const axisBody = el.closest(".axis-body");
+    const foldBody = el.closest(".fold-body");
+    const mDetail = el.closest(".m-detail");
+    const axisCard = el.closest(".axis-card");
+    const foldBox = el.closest(".fold-box");
+    const mCard = el.closest(".metric-card");
+    const zone = el.closest(".zone");
+    const hero = el.closest(".hero");
+
+    // Chi neo vao container bao tron phan lon khung keo (hoac container cha)
+    const fitsInside = (cand) => {
+      if (!cand) return false;
+      const r = cand.getBoundingClientRect();
+      return boxRect.left >= r.left - 24 && boxRect.right <= r.right + 24 &&
+             boxRect.top >= r.top - 24 && boxRect.bottom <= r.bottom + 24;
+    };
+
+    if (axisBody && axisCard && axisCard.id && fitsInside(axisBody)) {
+      anchorEl = axisBody; anchorSel = `#${axisCard.id} .axis-body`; openParentId = axisCard.id;
+      const t = axisCard.querySelector(".axis-title");
+      anchorLabel = t ? t.textContent.trim() : axisCard.id;
+    } else if (foldBody && foldBox && foldBox.id && fitsInside(foldBody)) {
+      anchorEl = foldBody; anchorSel = `#${foldBox.id} .fold-body`; openParentId = foldBox.id;
+      const t = foldBox.querySelector(".fold-title");
+      anchorLabel = t ? t.textContent.trim() : foldBox.id;
+    } else if (mDetail && mCard && mCard.id && fitsInside(mDetail)) {
+      anchorEl = mDetail; anchorSel = `#${mCard.id} .m-detail`; openParentId = mCard.id;
+      anchorLabel = "Phần A · " + mCard.id;
+    } else if (hero && fitsInside(hero)) {
+      anchorEl = hero; anchorSel = "#tong-quan"; anchorLabel = "Mở đầu · Hero & KPI";
+    } else if (zone && zone.id && fitsInside(zone)) {
+      anchorEl = zone; anchorSel = `#${zone.id}`; anchorLabel = zoneName;
+    } else if (zone && fitsInside(zone)) {
+      if (!zone.id) zone.id = "zone-overview-sec";
+      anchorEl = zone; anchorSel = `#${zone.id}`; anchorLabel = zoneName;
+    }
+  }
+  return { anchorEl, anchorSel, openParentId, zoneName, anchorLabel };
+}
+
+function extractTextInRect(rect) {
+  const main = document.getElementById("main-wrap");
+  if (!main) return "";
+  const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+  const parts = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    const t = node.nodeValue.replace(/\s+/g, " ").trim();
+    if (!t) continue;
+    const p = node.parentElement;
+    if (!p || p.closest(".anno-box, .anno-popover")) continue;
+    const r = p.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) continue;
+    const inter = !(r.right < rect.left || r.left > rect.right || r.bottom < rect.top || r.top > rect.bottom);
+    if (inter) {
+      parts.push(t);
+      if (parts.join(" ").length > 180) break;
+    }
+  }
+  const joined = parts.join(" · ").trim();
+  return joined.length > 165 ? joined.slice(0, 162) + "..." : joined;
+}
+
+// === RENDER TAT CA KHUNG KHOANH & GHIM ===
+function renderAnnotations() {
+  document.querySelectorAll(".anno-box").forEach(el => el.remove());
+
+  annotations.forEach((a, idx) => {
+    const num = idx + 1;
+    const cat = CAT_MAP[a.cat] || ANNO_CATS[0];
+    const host = document.querySelector(a.anchorSel) || document.getElementById("main-wrap");
+    if (!host) return;
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
+
+    const box = document.createElement("div");
+    box.className = "anno-box" + (a.isPin ? " is-pin" : "") + (activeAnnoId === a.id ? " active" : "");
+    box.id = "abox-" + a.id;
+    box.style.left = a.x + "px";
+    box.style.top = a.y + "px";
+    if (!a.isPin) {
+      box.style.width = a.w + "px";
+      box.style.height = a.h + "px";
+    }
+    box.style.setProperty("--ac", cat.color);
+    box.style.setProperty("--ac-bg", cat.bg);
+    box.style.setProperty("--ac-bg-hi", cat.bgHi);
+
+    const shortNote = (a.note || "").trim();
+    const badge = document.createElement("span");
+    badge.className = "anno-badge";
+    badge.title = shortNote || (cat.label + " — Bấm để sửa, kéo để dời vị trí");
+    badge.textContent = "#" + num;
+    wireBadgeDragAndClick(badge, box, a, host);
+    box.appendChild(badge);
+
+    if (shortNote) {
+      const mini = document.createElement("span");
+      mini.className = "anno-tag-mini";
+      mini.textContent = shortNote;
+      mini.onclick = (e) => { e.stopPropagation(); openPopoverFor(a.id, box); };
+      box.appendChild(mini);
+    }
+
+    host.appendChild(box);
+  });
+
+  updateCommentCountBadge();
+  if (document.getElementById("cmt-drawer").classList.contains("open")) renderDrawer();
+}
+
+function wireBadgeDragAndClick(badge, box, a, host) {
+  badge.addEventListener("pointerdown", e => {
+    e.stopPropagation();
+    const sx = e.clientX, sy = e.clientY;
+    const origX = a.x, origY = a.y;
+    let moved = false;
+
+    const onMove = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (!moved) return;
+      a.x = Math.max(0, Math.round(origX + dx));
+      a.y = Math.max(0, Math.round(origY + dy));
+      box.style.left = a.x + "px";
+      box.style.top = a.y + "px";
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      if (moved) {
+        saveState();
+      } else {
+        openPopoverFor(a.id, box);
+      }
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  });
+}
+
+function openPopoverFor(id, boxEl) {
+  const idx = annotations.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const a = annotations[idx];
+  activeAnnoId = id;
+  document.querySelectorAll(".anno-box").forEach(b => b.classList.toggle("active", b.id === "abox-" + id));
+
+  const pop = document.getElementById("anno-popover");
+  document.getElementById("ap-title").textContent = `Nhận xét #${idx + 1} · ${a.zoneName}`;
+  const catWrap = document.getElementById("ap-cats");
+  catWrap.innerHTML = ANNO_CATS.map(c =>
+    `<button type="button" class="ap-cat ${a.cat === c.id ? 'sel' : ''}" style="${a.cat === c.id ? 'background:'+c.color : ''}" onclick="setAnnoCat('${a.id}','${c.id}')">${c.label}</button>`
+  ).join("");
+
+  const qBox = document.getElementById("ap-quote");
+  const qTxt = a.quote ? `Vùng/Chữ đang chọn: "${a.quote}"` : `Vị trí ghim: ${a.anchorLabel}`;
+  qBox.textContent = qTxt;
+
+  const ta = document.getElementById("ap-ta");
+  ta.value = a.note || "";
+  ta.oninput = () => {
+    a.note = ta.value;
+    saveState();
+    // Cap nhat nhan mini ma khong mat focus textarea
+    const bx = document.getElementById("abox-" + a.id);
+    if (bx) {
+      let mini = bx.querySelector(".anno-tag-mini");
+      if (a.note.trim()) {
+        if (!mini) {
+          mini = document.createElement("span");
+          mini.className = "anno-tag-mini";
+          mini.onclick = (e) => { e.stopPropagation(); openPopoverFor(a.id, bx); };
+          bx.appendChild(mini);
+        }
+        mini.textContent = a.note.trim();
+      } else if (mini) {
+        mini.remove();
+      }
+    }
+  };
+  ta.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); closePopover(); }
+  };
+
+  pop.classList.add("open");
+  // Dinh vi popover thong minh khong tran man hinh
+  const target = boxEl || document.getElementById("abox-" + id);
+  let left = 24, top = 96;
+  if (target) {
+    const r = target.getBoundingClientRect();
+    const pw = Math.min(370, window.innerWidth - 24);
+    const ph = 290;
+    left = r.right + 14;
+    if (left + pw > window.innerWidth - 12) left = r.left - pw - 14;
+    if (left < 12) left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.left));
+    top = Math.max(76, Math.min(window.innerHeight - ph - 14, r.top));
+  }
+  pop.style.left = Math.round(left) + "px";
+  pop.style.top = Math.round(top) + "px";
+  setTimeout(() => ta.focus(), 25);
+}
+
+function setAnnoCat(id, catId) {
+  const a = annotations.find(x => x.id === id);
+  if (!a) return;
+  a.cat = catId;
+  saveState();
+  renderAnnotations();
+  openPopoverFor(id, document.getElementById("abox-" + id));
+}
+
+function closePopover() {
+  const pop = document.getElementById("anno-popover");
+  pop.classList.remove("open");
+  activeAnnoId = null;
+  document.querySelectorAll(".anno-box").forEach(b => b.classList.remove("active"));
+  // Neu khong dang o che do Khoanh nhan xet, dong xong hop nhan xet thi an khung cho gon trang
+  if (!annoMode && !hideAnnos) {
+    hideAnnos = true;
+    document.body.classList.add("hide-annos");
+    const b1 = document.getElementById("btn-hide-annos");
+    const b2 = document.getElementById("btn-hide-annos-2");
+    if (b1) b1.textContent = "👁 Hiện khung";
+    if (b2) b2.textContent = "👁 Hiện khung";
+  }
+  if (document.getElementById("cmt-drawer").classList.contains("open")) renderDrawer();
+}
+
+function deleteActiveAnno() {
+  if (!activeAnnoId) return;
+  annotations = annotations.filter(x => x.id !== activeAnnoId);
+  closePopover();
+  saveState();
+  renderAnnotations();
+}
+
+function deleteAnnoById(e, id) {
+  if (e) e.stopPropagation();
+  annotations = annotations.filter(x => x.id !== id);
+  if (activeAnnoId === id) closePopover();
+  saveState();
+  renderAnnotations();
+  renderDrawer();
+}
+
+// === KEO THA CHUOT DE KHOANH VUNG BAT KY CHO NAO ===
+(function wireFreeformDrag() {
+  const main = document.getElementById("main-wrap");
+  const mq = document.getElementById("anno-marquee");
+  let dragging = false, sx = 0, sy = 0;
+
+  main.addEventListener("pointerdown", e => {
+    if (!annoMode || e.button !== 0) return;
+    if (e.target.closest(".anno-popover, .anno-badge, .anno-tag-mini")) return;
+    closePopover();
+    dragging = true;
+    sx = e.clientX;
+    sy = e.clientY;
+    mq.style.left = sx + "px";
+    mq.style.top = sy + "px";
+    mq.style.width = "0px";
+    mq.style.height = "0px";
+    mq.style.display = "block";
+    e.preventDefault();
+  });
+
+  window.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const x1 = Math.min(sx, e.clientX);
+    const y1 = Math.min(sy, e.clientY);
+    const w = Math.abs(e.clientX - sx);
+    const h = Math.abs(e.clientY - sy);
+    mq.style.left = x1 + "px";
+    mq.style.top = y1 + "px";
+    mq.style.width = w + "px";
+    mq.style.height = h + "px";
+  });
+
+  window.addEventListener("pointerup", e => {
+    if (!dragging) return;
+    dragging = false;
+    mq.style.display = "none";
+
+    const x1 = Math.min(sx, e.clientX);
+    const y1 = Math.min(sy, e.clientY);
+    const w = Math.abs(e.clientX - sx);
+    const h = Math.abs(e.clientY - sy);
+    const isPin = (w < 14 && h < 14);
+    const cx = isPin ? sx : (x1 + w / 2);
+    const cy = isPin ? sy : (y1 + h / 2);
+    const boxRect = { left: x1, top: y1, right: x1 + Math.max(w, 16), bottom: y1 + Math.max(h, 16) };
+
+    const { anchorEl, anchorSel, openParentId, zoneName, anchorLabel } = detectAnchorAndZone(cx, cy, boxRect);
+    const ar = anchorEl.getBoundingClientRect();
+    const relX = Math.max(4, Math.round((isPin ? sx - 13 : x1) - ar.left));
+    const relY = Math.max(4, Math.round((isPin ? sy - 13 : y1) - ar.top));
+    const quote = extractTextInRect(boxRect);
+
+    const newAnno = {
+      id: "a_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+      isPin,
+      cat: "design",
+      anchorSel,
+      openParentId,
+      zoneName,
+      anchorLabel,
+      x: relX,
+      y: relY,
+      w: isPin ? 28 : Math.max(24, Math.round(w)),
+      h: isPin ? 28 : Math.max(22, Math.round(h)),
+      quote,
+      note: ""
+    };
+    annotations.push(newAnno);
+    saveState();
+    renderAnnotations();
+    openPopoverFor(newAnno.id, document.getElementById("abox-" + newAnno.id));
+  });
+})();
+
+// === BOI DEN DOAN CHU BAT KY DE NHAN XET NGON TU ===
+function hideSelFloatBtn() {
+  document.getElementById("sel-float-btn").style.display = "none";
+  pendingSelInfo = null;
+}
+
+document.addEventListener("mouseup", e => {
+  if (annoMode || editMode) return;
+  if (e.target.closest(".anno-popover, #sel-float-btn, .drawer, .topbar")) return;
+  setTimeout(() => {
+    const sel = window.getSelection();
+    const txt = sel ? sel.toString().replace(/\s+/g, " ").trim() : "";
+    if (!txt || txt.length < 2 || !sel.rangeCount) { hideSelFloatBtn(); return; }
+    const range = sel.getRangeAt(0);
+    const container = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+    if (!container || !container.closest("#main-wrap")) { hideSelFloatBtn(); return; }
+    const rect = range.getBoundingClientRect();
+    if (!rect || (rect.width === 0 && rect.height === 0)) { hideSelFloatBtn(); return; }
+
+    pendingSelInfo = { text: txt.slice(0, 220), rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height } };
+    const btn = document.getElementById("sel-float-btn");
+    btn.style.left = Math.round(rect.left + rect.width / 2) + "px";
+    btn.style.top = Math.max(64, Math.round(rect.top - 8)) + "px";
+    btn.style.display = "block";
+  }, 15);
+});
+
+function createAnnotationFromSelection() {
+  if (!pendingSelInfo) return;
+  const { text, rect } = pendingSelInfo;
+  hideSelFloatBtn();
+  window.getSelection().removeAllRanges();
+  if (hideAnnos) toggleHideAnnos();
+
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const { anchorEl, anchorSel, openParentId, zoneName, anchorLabel } = detectAnchorAndZone(cx, cy, rect);
+  const ar = anchorEl.getBoundingClientRect();
+
+  const newAnno = {
+    id: "a_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+    isPin: false,
+    cat: "wording",
+    anchorSel,
+    openParentId,
+    zoneName,
+    anchorLabel,
+    x: Math.max(2, Math.round(rect.left - ar.left - 3)),
+    y: Math.max(2, Math.round(rect.top - ar.top - 2)),
+    w: Math.max(36, Math.round(rect.width + 6)),
+    h: Math.max(20, Math.round(rect.height + 4)),
+    quote: text,
+    note: ""
+  };
+  annotations.push(newAnno);
+  saveState();
+  renderAnnotations();
+  openPopoverFor(newAnno.id, document.getElementById("abox-" + newAnno.id));
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (activeAnnoId) closePopover();
+    else if (annoMode) toggleAnnoMode();
+    else if (document.getElementById("cmt-drawer").classList.contains("open")) toggleDrawer(false);
+  }
+});
+
+// === DRAWER TONG HOP NHAN XET ===
+function toggleDrawer(show) {
+  document.getElementById("drawer-mask").classList.toggle("open", show);
+  document.getElementById("cmt-drawer").classList.toggle("open", show);
+  if (show) renderDrawer();
+}
+
+function setDrawerCat(cat) {
+  drawerCatFilter = cat;
+  renderDrawer();
+}
+
+function renderDrawer() {
+  const fbar = document.getElementById("drawer-filter");
+  const cats = [{ id: "ALL", label: `Tất cả (${annotations.length})` }].concat(
+    ANNO_CATS.map(c => ({ id: c.id, label: `${c.label.split(" ")[0]} ${c.label.split(" ")[1]} (${annotations.filter(a => a.cat === c.id).length})` }))
+  );
+  fbar.innerHTML = cats.map(c =>
+    `<button type="button" class="fpill ${drawerCatFilter === c.id ? 'active' : ''}" style="font-size:11.5px;padding:3px 9px;" onclick="setDrawerCat('${c.id}')">${c.label}</button>`
+  ).join("");
+
+  const body = document.getElementById("drawer-body");
+  const list = annotations
+    .map((a, idx) => ({ a, num: idx + 1 }))
+    .filter(x => drawerCatFilter === "ALL" || x.a.cat === drawerCatFilter);
+
+  if (!list.length) {
+    body.innerHTML = `<div style="text-align:center;color:var(--muted);padding:36px 12px;">
+      Chưa có nhận xét nào${drawerCatFilter !== "ALL" ? " ở nhóm này" : ""}.<br/><br/>
+      Bấm <strong>🎯 Khoanh nhận xét</strong> trên thanh trên cùng rồi kéo thả chuột ở <strong>bất kỳ chỗ nào</strong> trên trang, hoặc <strong>bôi đen đoạn chữ bất kỳ</strong> để thêm góp ý.
+    </div>`;
+    return;
+  }
+
+  body.innerHTML = list.map(({ a, num }) => {
+    const cat = CAT_MAP[a.cat] || ANNO_CATS[0];
+    return `
+      <div class="drawer-item" style="border-left-color:${cat.color};background:#fff;border-color:var(--border);">
+        <div class="drawer-item-top">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="cat-pill" style="background:${cat.color};">#${num} · ${cat.label}</span>
+            <span class="drawer-item-lbl" style="color:var(--text-2);" onclick="jumpToAnno('${a.id}')">${esc(a.zoneName)}</span>
+          </div>
+          <button type="button" class="cmt-mini-btn del" onclick="deleteAnnoById(event, '${a.id}')">Xóa</button>
+        </div>
+        ${a.quote ? `<div style="font-size:11.8px;color:var(--muted);margin:4px 0 6px;font-style:italic;">“${esc(a.quote)}”</div>` : ""}
+        <div class="drawer-item-txt">${a.note ? esc(a.note) : "<em style='color:#94a3b8'>(Chưa nhập nội dung — bấm tiêu đề để ghi)</em>"}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function jumpToAnno(id) {
+  const a = annotations.find(x => x.id === id);
+  if (!a) return;
+  toggleDrawer(false);
+  if (hideAnnos) toggleHideAnnos();
+  if (a.openParentId) {
+    const p = document.getElementById(a.openParentId);
+    if (p) p.classList.add("open");
+  }
+  renderAnnotations();
+  setTimeout(() => {
+    const box = document.getElementById("abox-" + id);
+    if (box) {
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => openPopoverFor(id, box), 260);
+    }
+  }, 80);
+}
+
+function copyAllComments() {
+  if (!annotations.length) { alert("Chưa có nhận xét nào để sao chép."); return; }
+  const lines = annotations.map((a, idx) => {
+    const cat = CAT_MAP[a.cat] || ANNO_CATS[0];
+    const q = a.quote ? `\n   - Vùng/Chữ khoanh: "${a.quote}"` : "";
+    const n = (a.note || "").trim() || "(Chưa nhập ghi chú)";
+    return `${idx + 1}. [${cat.label}] ${a.zoneName} (${a.anchorLabel})${q}\n   - Yêu cầu sửa: ${n}`;
+  });
+  const txt = "DANH SÁCH YÊU CẦU SỬA — TRANG TRÌNH BÀY THẺ TAG (v2.4.1)\n\n" + lines.join("\n\n");
+  navigator.clipboard.writeText(txt).then(() => alert("Đã sao chép " + annotations.length + " nhận xét — bạn có thể dán thẳng vào khung chat để mình sửa!"));
+}
+
+function exportCommentsJSON() {
+  const out = annotations.map((a, idx) => ({
+    stt: idx + 1,
+    loai: (CAT_MAP[a.cat] || ANNO_CATS[0]).label,
+    khu_vuc: a.zoneName,
+    vi_tri_neo: a.anchorLabel,
+    noi_dung_vung_chon: a.quote || "",
+    yeu_cau_sua: (a.note || "").trim()
+  }));
+  const b = new Blob([JSON.stringify({ ngay_xuat: new Date().toISOString(), tong_so: out.length, yeu_cau: out }, null, 2)], { type: "application/json;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b);
+  a.download = "nhan_xet_khoanh_vung_the_tag.json";
+  a.click();
+}
+
+function clearAllComments() {
+  if (!confirm("Xóa toàn bộ khung khoanh vùng & nhận xét?")) return;
+  annotations = [];
+  closePopover();
+  saveState();
+  renderAnnotations();
+  renderDrawer();
+}
+
+function exportEditedHTML() {
+  const stateJson = JSON.stringify({ edits: editsMap, annotations: annotations }).replace(/<\/script/gi, "<\\/script");
+  // Tam go cac anno-box DOM de file HTML xuat ra sach (tu render lai tu EMBEDDED_STATE khi mo)
+  document.querySelectorAll(".anno-box").forEach(el => el.remove());
+  closePopover();
+  const rawHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  renderAnnotations();
+  const markerRe = /\/\*__STATE_START__\*\/[\s\S]*?\/\*__STATE_END__\*\//;
+  const cleanState = `/*__STATE_START__*/${stateJson}/*__STATE_END__*/`;
+  let outHtml = rawHtml.replace(markerRe, cleanState);
+  outHtml = outHtml.replace(/\b(edit-mode|anno-mode|hide-annos)\b/g, "");
+  const b = new Blob([outHtml], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b);
+  a.download = "trinh_bay_thu_vien_the_tag_v2_4_da_sua.html";
+  a.click();
+}
+
+loadSavedState();
+const PART_A_DATA = [
+  {
+    n: 1, name: "Độ sáng",
+    short: "Xếp mạch sáng – tối mượt, tránh chói mắt ở video ngủ/đêm.",
+    measure: "Thang số 0 – 100 (quy đổi 5 mức: Rất tối / Tối trầm / Trung bình / Sáng trong / Rất sáng).",
+    use: "Khóa nhóm tối dịu cho kể chuyện đêm; chuyển cảnh êm giữa hai clip liền kề mà không bị giật ánh sáng."
+  },
+  {
+    n: 2, name: "Độ tương phản",
+    short: "Phân biệt cảnh dịu mắt (Lo-fi/Ngủ) với cảnh sắc nét làm điểm nhấn.",
+    measure: "Thang số 0 – 100 (Thấp / Trung bình / Cao).",
+    use: "Bắt đúng clip có tương phản mạnh cho khung nhấn Intro hoặc ưu tiên clip tương phản thấp, dịu mắt cho nội dung thư giãn."
+  },
+  {
+    n: 3, name: "Độ rực màu (Bão hòa)",
+    short: "Tách tông dịu nhẹ, hoài niệm khỏi cảnh màu rực rỡ.",
+    measure: "Thang số 0 – 100 đo độ bão hòa trung bình khung hình.",
+    use: "Chọn đúng bảng cảm xúc màu sắc ngay từ đầu và làm đầu vào hỗ trợ cân chỉnh giảm rực ở khâu hậu kỳ."
+  },
+  {
+    n: 4, name: "Tỷ lệ cháy sáng",
+    short: "Phân biệt cảnh sáng mềm dễ chỉnh màu với cảnh nắng gắt cháy trắng.",
+    measure: "Tỷ lệ % điểm ảnh bị cháy trắng (> 240).",
+    use: "Tránh chọn clip nắng trưa cháy gắt khi cần kéo tối xuống cảnh chiều/đêm (vì kéo tối sẽ bị xám giả)."
+  },
+  {
+    n: 5, name: "Nhiệt màu",
+    short: "Giữ đồng nhất tông màu ấm hoặc lạnh xuyên suốt một phân đoạn.",
+    measure: "Phân loại 3 mức: Lạnh | Trung tính | Ấm.",
+    use: "Kết hợp cùng mô tả hình để ghép đúng không khí: tông ấm cho gia đình/ấm cúng, tông lạnh cho cô đơn/mưa đêm."
+  },
+  {
+    n: 6, name: "Bảng màu chủ đạo (HEX)",
+    short: "Ghép chuỗi clip có màu sắc ăn rơ tự nhiên với nhau.",
+    measure: "Trích 2 – 3 mã màu HEX thật kèm tỷ lệ % diện tích chiếm khung hình.",
+    use: "Tạo bộ Intro hoặc phân đoạn đồng bộ bảng màu (như các thẻ hoa đồng tông) mà không phụ thuộc cảm tính."
+  },
+  {
+    n: 7, name: "Vùng trống đặt chữ (3×3)",
+    short: "Chọn đúng clip có khoảng sạch để đặt tiêu đề, không che chủ thể.",
+    measure: "Quét mật độ chi tiết trên lưới 3×3: Thoáng ở Giữa / Trên / Dưới / Trái / Phải / Kín.",
+    use: "Phục vụ trực tiếp các mẫu Intro và Khung chữ 4K cần khoảng nền sạch cho chữ đọc rõ."
+  },
+  {
+    n: 8, name: "Số khúc cảnh & Tự lọc màn đen",
+    short: "Tách chính xác từng khúc cắt cảnh; tự loại khúc màn hình đen.",
+    measure: "FFmpeg tự đo ranh giới từng khúc (giây bắt đầu – kết thúc) và kiểm tra độ sáng khúc.",
+    use: "Khóa clip 1 khúc cho video cần sự liền mạch; clip nhiều khúc được gắn nhãn riêng từng khúc và bỏ qua khúc đen trước khi gửi AI."
+  },
+  {
+    n: 9, name: "Thời lượng & Độ phân giải",
+    short: "Quản lý độ dài khớp nhịp cắt và chất lượng 4K / Full HD.",
+    measure: "Thời lượng tính bằng giây + kích thước khung hình (3840×2160, 1920×1080...).",
+    use: "Chọn clip đủ dài cho từng phân đoạn truyện. (Đã bỏ tiêu chí FPS >= 50 vì toàn bộ kho đã nén chuẩn về 30fps)."
+  },
+  {
+    n: 10, name: "Độ rung máy (Viền nền 25%) & Thư mục gốc",
+    short: "Lọc chính xác clip rung tay quay mà không báo nhầm khi vật thể bay qua.",
+    measure: "Đo chuyển động vùng nền ở viền khung 25% (loại khung giao cắt) + tên thư mục gốc trên ổ đĩa.",
+    use: "Khắc phục lỗi cũ từng báo nhầm cảnh tĩnh có bướm bay là rung máy; đồng thời hỗ trợ khoanh nhanh chủ đề theo thư mục khi cần."
+  }
+];
+
+const PART_B_AXES = [
+  {
+    id: 1,
+    title: "Trục 1 · Nội dung & Quy mô",
+    badge: "4 trường thẻ tag",
+    extra: "Gốc tìm kiếm ngữ nghĩa",
+    summary: "Trả lời câu hỏi: Trong hình có chính xác vật thể / hành động gì, thuộc nhóm chủ đề nào và xuất hiện ở quy mô nào?",
+    note: "Quy mô chủ thể được thiết kế phổ quát cho mọi chủ đề (hoa, nhà cửa, món ăn, đám đông, phong cảnh...) giúp giữ đồng nhất thị giác trong cùng một chuỗi cảnh.",
+    fields: [
+      {
+        name: "Dấu hiệu nhìn thấy",
+        type: "Văn ngắn (Lượt 1)", typeCls: "t-text",
+        values: ["Ghi các chi tiết quan sát trực tiếp trong ảnh trước khi xem tiêu đề link (VD: tô bún nước vàng, đũa đen, chả viên, rau sống)."],
+        isText: true,
+        use: "Ép AI quan sát thật thay vì đoán mò; làm căn cứ đối chiếu bắt lỗi tiêu đề link ở Lượt 2."
+      },
+      {
+        name: "Mô tả ngắn & Từ khóa",
+        type: "Văn tự nhiên + Vector", typeCls: "t-text",
+        values: ["1 câu tóm tắt có dấu tiếng Việt đầy đủ + 5–10 từ khóa sát thực tế. Clip nhiều khúc có thêm mô tả riêng cho từng khúc."],
+        isText: true,
+        use: "Chuyển thành vector ngữ nghĩa để tìm đúng hình ảnh cụ thể theo từng diễn biến câu chuyện (đèn đường đêm, tách trà nóng, hiên nhà...)."
+      },
+      {
+        name: "Nhóm chủ đề",
+        type: "Khóa danh sách (Chọn 1–2)", typeCls: "t-multi",
+        values: ["Hoa & Cây cỏ", "Biển, Sông & Nước", "Núi rừng & Cảnh quan", "Bầu trời & Thời tiết", "Ẩm thực & Đồ uống", "Nhà cửa & Nội thất", "Đường phố & Đô thị", "Con người & Đời sống", "Nghi lễ, Tôn giáo & Sự kiện", "Động vật & Côn trùng", "Làng quê & Nông nghiệp", "Khác"],
+        use: "Gom chính xác một chủ đề xuyên suốt nhiều thư mục trên ổ đĩa; là chốt chặn cứng nhóm Động vật & Côn trùng khi truyện không nhắc tới."
+      },
+      {
+        name: "Quy mô chủ thể",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Đơn lẻ", "Cụm / Nhóm nhỏ", "Số lượng lớn / Đông đúc", "Toàn cảnh rộng", "Bề mặt / Nền họa tiết"],
+        use: "Phân biệt 1 đối tượng đơn lẻ với cụm/nhóm dày hay toàn cảnh rộng, tránh nhảy quy mô đột ngột trong cùng phân đoạn."
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Trục 2 · Tâm lý & Năng lượng",
+    badge: "4 trường thẻ tag",
+    extra: "Cộng điểm mềm — không lọc cứng",
+    summary: "Trả lời câu hỏi: Bầu không khí tâm lý và nhịp chuyển động của clip hợp với cảm xúc nào (ngủ, thư giãn, hoài niệm hay kịch tính)?",
+    note: "Bài học thực tế từ Vòng 3 Lần 1: Không dùng nhãn Tâm lý để loại cứng (dễ làm cạn kho còn vài clip). Nhãn Tâm lý chỉ cộng điểm nhẹ (+4 chính / +2 phụ); việc bám sát cảm xúc thực hiện qua đổi cảm xúc thành hình cụ thể + độ sáng + nhiệt màu.",
+    fields: [
+      {
+        name: "Trạng thái tâm lý chính",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["An toàn – Ấm áp", "Thư thái – Tự do", "Hoài niệm – Thơ mộng", "Vui tươi – Năng động", "Cô đơn – U buồn", "Căng thẳng – Kịch tính", "Trung tính – Đời thường"],
+        use: "Tách rõ các sắc thái cảm xúc vốn bị gộp chung trước đây (phân biệt rõ Sleep Story ấm áp, Nhạc tự do thoáng mở, Nhạc hoài niệm, Kịch tính)."
+      },
+      {
+        name: "Trạng thái tâm lý phụ",
+        type: "Khóa danh sách (Tối đa 2)", typeCls: "t-multi",
+        values: ["Chọn tối đa 2 sắc thái phụ trong cùng 7 nhãn trên nếu clip dùng được cho nhiều ngữ cảnh."],
+        isText: true,
+        use: "Tránh dồn hết cảnh đẹp vào một nhãn duy nhất, giúp clip linh hoạt xuất hiện đúng ngữ cảnh phụ."
+      },
+      {
+        name: "Nhịp năng lượng",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Lặp đều êm dịu", "Chậm rãi – Êm dịu", "Bình thường", "Nhanh – Kịch tính"],
+        use: "Chọn cảnh chuyển động lặp đều (mưa, nước, lá, lửa) cho video ngủ/trị liệu; loại cảnh xô bồ cho video thư giãn."
+      },
+      {
+        name: "Cảm xúc chi tiết",
+        type: "Văn ngắn", typeCls: "t-text",
+        values: ["3 – 5 từ mô tả sắc thái mịn (VD: ấm cúng gần gũi, tĩnh lặng cô độc, rộn ràng tươi mới)."],
+        isText: true,
+        use: "Bổ trợ chi tiết cho công cụ tìm kiếm vector khi cần sắc thái cảm xúc tinh tế."
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Trục 3 · Vị thế & Bản sắc",
+    badge: "2 trường thẻ tag",
+    extra: "Tách giàu nghèo khỏi phong cách",
+    summary: "Trả lời câu hỏi: Bối cảnh phản ánh mức sống nào (bình dân hay cao cấp) và mang phong cách thẩm mỹ gì?",
+    note: "Đã bỏ các nhãn trùng lặp giữa hai trường: Vị thế chỉ nói về mức sống (gộp Thượng lưu vào Cao cấp); Bản sắc chỉ nói về phong cách thẩm mỹ. Hỗ trợ cả chế độ 'Đồng điệu' lẫn 'Tương phản' theo kịch bản.",
+    fields: [
+      {
+        name: "Vị thế (Mức sống)",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Bình dân", "Trung lưu", "Cao cấp", "Không áp dụng", "Không rõ"],
+        use: "Đồng bộ đẳng cấp đời sống theo nhân vật & hồ sơ kênh (nhà giàu sang trọng vs nhà trọ bình dân). Cảnh thiên nhiên thuần ghi 'Không áp dụng'."
+      },
+      {
+        name: "Bản sắc (Phong cách)",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Truyền thống / Cổ điển", "Tối giản", "Tự nhiên / Hoang dã", "Lãng mạn / Nên thơ", "Đô thị / Công nghiệp", "Nghệ thuật / Lễ hội", "Không rõ"],
+        use: "Giữ nhất quán phong cách thị giác cho cả video, tránh trộn cảnh tối giản hiện đại với cảnh cổ điển lễ hội ngoài ý muốn."
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "Trục 4 · Văn hóa, Không gian, Sự kiện & Tín ngưỡng",
+    badge: "8 trường thẻ tag",
+    extra: "CHỈ tính bối cảnh / món ăn / kiến trúc",
+    summary: "Trả lời câu hỏi: Cảnh thuộc vùng văn hóa nào, ở đâu, có dính sự kiện hay tôn giáo đặc thù không?",
+    note: "Nguyên tắc quan trọng: Tách hoàn toàn khỏi con người (Trục 5). Nhà phố/nội thất/cà phê/bít tết/cưới váy trắng hiện đại không mang dấu ấn vùng riêng xếp 'Trung lập toàn cầu'. Nếu không thấy rõ dấu hiệu thì ghi 'Không rõ', tuyệt đối không đoán bừa.",
+    fields: [
+      {
+        name: "Vùng văn hóa thế giới",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Trung lập toàn cầu", "Việt Nam", "Đông Nam Á (ngoài VN)", "Đông Á (Nhật / Hàn / Trung)", "Âu – Mỹ phương Tây", "Địa Trung Hải", "Bắc Âu / Vùng núi Alps", "Trung Đông / Ả Rập", "Nam Á (Ấn Độ)", "Mỹ Latinh", "Châu Phi / Khác", "Không rõ"],
+        use: "Phục vụ mở rộng thị trường quốc tế; khóa lệch văn hóa ở cảnh trọng tâm (không lấy cảnh phương Tây đặc trưng vào cảnh mô tả riêng Việt Nam và ngược lại)."
+      },
+      {
+        name: "Vùng miền Việt Nam",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Miền Bắc", "Miền Trung", "Tây Nguyên", "Đông Nam Bộ", "Miền Tây", "Không rõ", "Không áp dụng"],
+        use: "Chỉ gắn khi có dấu hiệu vùng miền rõ rệt (kiến trúc, món đặc sản, địa danh); không chắc chắn thì để 'Không rõ'."
+      },
+      {
+        name: "Không gian",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Trong nhà", "Ngoài trời", "Không rõ"],
+        use: "Tách riêng khỏi Bối cảnh để mô tả chính xác (VD: bếp quê = Trong nhà + Nông thôn; căn hộ = Trong nhà + Thành thị)."
+      },
+      {
+        name: "Bối cảnh",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Nông thôn", "Thành thị", "Thiên nhiên", "Không rõ"],
+        use: "Phân loại nhanh không gian lớn; ảnh cận món ăn/đồ vật không thấy xung quanh thì ghi 'Không rõ'."
+      },
+      {
+        name: "Địa danh / Dấu ấn cụ thể",
+        type: "Văn ngắn (Qua đối chiếu)", typeCls: "t-text",
+        values: ["Chỉ ghi khi thấy rõ hoặc đã qua Lượt 2 đối chiếu (VD: Bún bò Huế, Landmark 81, Lăng Khải Định, Hallstatt...; không có ghi 'Không có')."],
+        isText: true,
+        use: "Công trình gắn địa danh có thật chỉ được dùng khi truyện nhắc đúng nơi đó; kiểm tra đồng thời trên cả tiêu đề link và trường địa danh bằng từ nguyên vẹn."
+      },
+      {
+        name: "Sự kiện",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        hard: "Chốt lọc cứng",
+        values: ["Không có", "Cưới", "Tang", "Giỗ", "Tết", "Noel", "Sinh nhật", "Lễ hội", "Khác"],
+        use: "Loại cứng clip mang sự kiện đặc thù khi cảnh truyện không có sự kiện đó (khắc phục lỗi bữa cơm gia đình bị ra bàn tiệc cưới hay bánh Noel)."
+      },
+      {
+        name: "Tín ngưỡng",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        hard: "Chốt lọc cứng",
+        values: ["Không có", "Phật giáo", "Công giáo / Thiên Chúa giáo", "Hồi giáo", "Ấn Độ giáo / Thần đạo", "Tín ngưỡng dân gian", "Không rõ"],
+        use: "Không chọn cảnh chùa, tháp, nhà thờ, tượng tôn giáo trừ khi truyện nhắc tới; tránh nhạy cảm tôn giáo ở các thị trường khác nhau."
+      },
+      {
+        name: "Mục Sổ tay Văn hóa",
+        type: "Giữ chỗ giai đoạn sau", typeCls: "t-hold",
+        values: ["Trường liên kết một chiều tới file Sổ tay Văn hóa riêng (món ăn, nghi lễ, trang phục, điều kiêng kỵ) — chưa cần nhập ở giai đoạn này."],
+        isText: true,
+        use: "Mở rộng kiến thức chuyên sâu theo từng văn hóa/nghi lễ mà không phải gắn chữ dài dòng lên từng clip."
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "Trục 5 · Con người & Nhân vật",
+    badge: "3 trường thẻ tag",
+    extra: "Độc lập với Trục 4",
+    summary: "Trả lời câu hỏi: Trong khung hình có bao nhiêu người, có lộ rõ mặt hay chỉ thấy bóng lưng/bàn tay?",
+    note: "Tách riêng hoàn toàn với bối cảnh: một bãi biển trung lập toàn cầu vẫn có thể có cặp đôi hoặc người nước ngoài. Nhờ tách 2 trường 'Ai trong hình' và 'Mức lộ mặt', hệ thống dễ dàng tận dụng cảnh người nước ngoài quay lưng/chỉ tay cho truyện Việt mà vẫn chặn người lộ rõ mặt.",
+    fields: [
+      {
+        name: "Ai trong hình",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Không có", "1 người", "Cặp đôi", "Gia đình", "Nhóm nhỏ", "Đám đông"],
+        use: "Lọc chính xác cảnh không người (video ngủ/thư giãn), cảnh 1 người cô đơn, gia đình sum vầy; chặn cặp đôi ôm nhau ở cảnh buồn/lo âu."
+      },
+      {
+        name: "Mức lộ mặt",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Không áp dụng", "Chỉ tay, chi tiết", "Bóng lưng", "Xa, mờ", "Rõ mặt"],
+        use: "Chặn mặt người lạ nhìn thẳng ống kính ở video kể chuyện/nhạc; cho phép dùng clip kho quốc tế khi nhân vật chỉ thấy tay, bóng lưng hoặc đứng xa."
+      },
+      {
+        name: "Đặc điểm nhân vật",
+        type: "Văn ngắn (Khi có người)", typeCls: "t-text",
+        values: ["Chỉ ghi khi có người, dựa trên trang phục & bối cảnh rõ ràng (VD: tay người cầm đũa, cô dâu chú rể, người lớn tuổi; không rõ ghi 'Không rõ')."],
+        isText: true,
+        use: "Hỗ trợ chọn đúng vai nhân vật và tránh ghép nhầm người ngoại quốc lộ rõ mặt vào truyện bối cảnh Việt Nam."
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: "Trục 6 · Hình ảnh, Bố cục & Thời gian",
+    badge: "4 trường thẻ tag",
+    extra: "AI đọc để hiểu chủ thể & bố cục",
+    summary: "Trả lời câu hỏi: Góc máy cỡ nào, có bố cục dẫn mắt/đối xứng đẹp không, quay vào buổi nào và thời đại nào?",
+    note: "Lý do đặt ở Phần B thay vì Phần A: Máy đo không hiểu đâu là chủ thể chính để phân biệt Cận cảnh với Trung cảnh, cũng không nhận biết được vòm khung tự nhiên, đường dẫn mắt hay kiến trúc cổ xưa so với hiện đại.",
+    fields: [
+      {
+        name: "Cỡ cảnh",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Siêu cận (Macro)", "Cận cảnh", "Trung cảnh", "Toàn cảnh", "Flycam / Từ trên cao"],
+        use: "Giữ nhịp cỡ cảnh đồng đều theo dụng ý dựng, tránh nhảy đột ngột giữa siêu cận và flycam ngoài ý muốn."
+      },
+      {
+        name: "Bố cục đặc biệt",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Vòm khung tự nhiên", "Đường dẫn tâm", "Đối xứng", "Bokeh mơ màng", "Thông thường"],
+        use: "Bắt chuẩn xác bố cục khung vòm dẫn mắt cho clip đầu/cuối Intro hoặc hiệu ứng bokeh mơ màng cho video nhạc."
+      },
+      {
+        name: "Thời gian trong ngày",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Bình minh", "Ban ngày", "Hoàng hôn", "Ban đêm", "Không rõ"],
+        use: "Xếp dòng chảy thời gian tự nhiên (chiều → hoàng hôn → đêm) và tránh lọt cảnh nắng gắt ban ngày vào phân đoạn đêm khuya."
+      },
+      {
+        name: "Thời đại",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Thiên nhiên / Không rõ", "Cổ điển / Xưa", "Hiện đại", "Tương lai"],
+        use: "Tránh lẫn cảnh ô tô, nhà kính hiện đại vào các câu chuyện bối cảnh xưa cũ hoặc lịch sử."
+      }
+    ]
+  },
+  {
+    id: 7,
+    title: "Trục 7 · An toàn & Kiểm soát chất lượng",
+    badge: "2 trường thẻ tag",
+    extra: "Tách riêng thị trường & kỹ thuật",
+    summary: "Trả lời câu hỏi: Clip có dính chữ ngoại ngữ / logo thương hiệu không và hình ảnh có đạt chuẩn kỹ thuật không?",
+    note: "Tách đôi hoàn toàn để không lãng phí kho: Clip có chữ tiếng Anh vẫn dùng rất tốt cho kênh thị trường Mỹ, chỉ chặn ở kênh tiếng Việt/Nhật. Clip nghi lỗi kỹ thuật chỉ gắn cờ chờ duyệt, không xóa vĩnh viễn.",
+    fields: [
+      {
+        name: "Chữ viết & Logo",
+        type: "Khóa danh sách (Chọn nhiều)", typeCls: "t-multi",
+        hard: "Lọc theo thị trường",
+        values: ["Sạch không chữ", "Chữ Việt", "Chữ Anh / Latin", "Chữ Trung / Nhật / Hàn", "Chữ hệ khác", "Có logo thương hiệu"],
+        use: "Lọc tự động theo từng thị trường mục tiêu; clip có nhiều loại chữ/logo được ghi đủ để không bị sót."
+      },
+      {
+        name: "Cờ chất lượng ảnh",
+        type: "Khóa danh sách (Chọn 1)", typeCls: "t-enum",
+        values: ["Đạt chuẩn", "Nghi ảnh AI lộ giả", "Nhòe / Vỡ hình / Thiếu nét"],
+        use: "Gắn cờ cảnh báo để người kiểm duyệt rà lại (độ rung máy đã tách sang Phần A do máy tự đo chuẩn xác hơn AI)."
+      }
+    ]
+  }
+];
+
+let activeAxisFilter = "ALL";
+let allOpen = false;
+
+function renderPartA() {
+  const box = document.getElementById("parta-container");
+  box.innerHTML = PART_A_DATA.map(item => {
+    const k = `ma_${item.n}`;
+    const name = getVal(`${k}_name`, item.name);
+    const shortTxt = getVal(`${k}_short`, item.short);
+    const meas = getVal(`${k}_meas`, item.measure);
+    const useTxt = getVal(`${k}_use`, item.use);
+    return `
+    <div class="metric-card" id="ma-${item.n}" onclick="if(!editMode && !annoMode) this.classList.toggle('open')">
+      <div class="m-top">
+        <div class="m-head-txt">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="field-btn fb-parta">
+              <span class="fb-no">${item.n}</span>
+              <span data-edit-id="${k}_name">${esc(name)}</span>
+            </span>
+          </div>
+          <div class="m-short" data-edit-id="${k}_short">${esc(shortTxt)}</div>
+        </div>
+        <span class="chev" onclick="if(!annoMode){ event.stopPropagation(); document.getElementById('ma-${item.n}').classList.toggle('open'); }">▼</span>
+      </div>
+      <div class="m-detail">
+        <div class="m-detail-row"><strong>Giá trị đo thực tế:</strong> <span data-edit-id="${k}_meas">${esc(meas)}</span></div>
+        <div class="m-detail-row" style="margin-bottom:0"><strong>Tác dụng trong sản xuất:</strong> <span data-edit-id="${k}_use">${esc(useTxt)}</span></div>
+      </div>
+    </div>
+  `;
+  }).join("");
+  bindEditableEvents(box);
+}
+
+function renderAxisPills() {
+  const wrap = document.getElementById("axis-pills");
+  const pills = [{ id: "ALL", label: "Tất cả 7 trục" }].concat(
+    PART_B_AXES.map(a => ({ id: String(a.id), label: `Trục ${a.id}` }))
+  );
+  wrap.innerHTML = pills.map(p =>
+    `<button type="button" class="fpill ${activeAxisFilter === p.id ? 'active' : ''}" onclick="setAxisFilter('${p.id}')">${p.label}</button>`
+  ).join("");
+}
+
+function setAxisFilter(id) {
+  activeAxisFilter = id;
+  renderAxisPills();
+  applyFilter();
+  if (id !== "ALL") {
+    const el = document.getElementById("axis-" + id);
+    if (el) el.classList.add("open");
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function hiText(text, q) {
+  const safe = esc(text);
+  if (!q) return safe;
+  const re = new RegExp("(" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+  return safe.replace(re, "<mark>$1</mark>");
+}
+
+function focusFieldRow(e, axisId, fieldIdx) {
+  if (annoMode) return;
+  if (e) e.stopPropagation();
+  const card = document.getElementById("axis-" + axisId);
+  if (card) card.classList.add("open");
+  setTimeout(() => {
+    const row = document.getElementById(`frow-${axisId}-${fieldIdx}`);
+    if (row) {
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.remove("row-flash");
+      void row.offsetWidth;
+      row.classList.add("row-flash");
+    }
+  }, 40);
+}
+
+function renderPartB(query = "") {
+  const q = query.trim().toLowerCase();
+  const box = document.getElementById("partb-container");
+  let visibleCount = 0;
+
+  const htmlParts = PART_B_AXES.map(axis => {
+    if (activeAxisFilter !== "ALL" && String(axis.id) !== activeAxisFilter) return "";
+
+    const axTitle = getVal(`axis_${axis.id}_title`, axis.title);
+    const axSum = getVal(`axis_${axis.id}_sum`, axis.summary);
+    const axNote = getVal(`axis_${axis.id}_note`, axis.note);
+
+    const indexedFields = axis.fields.map((f, fi) => ({
+      f, fi: fi + 1,
+      fName: getVal(`f_${axis.id}_${fi+1}_name`, f.name),
+      fUse: getVal(`f_${axis.id}_${fi+1}_use`, f.use),
+      fVals: f.values.map((v, vi) => getVal(`f_${axis.id}_${fi+1}_v_${vi}`, v)),
+    }));
+
+    const matchedFields = indexedFields.filter(item => {
+      if (!q) return true;
+      const blob = [axTitle, axSum, item.fName, item.f.type, item.fUse, item.fVals.join(" ")].join(" ").toLowerCase();
+      return blob.includes(q);
+    });
+
+    if (q && matchedFields.length === 0) return "";
+    visibleCount++;
+
+    const shouldOpen = Boolean(q) || allOpen || (activeAxisFilter === String(axis.id));
+    const chips = indexedFields.map(item =>
+      `<span class="field-btn fb-partb sm" onclick="focusFieldRow(event, ${axis.id}, ${item.fi})">${esc(item.fName)}</span>`
+    ).join("");
+
+    const rows = matchedFields.map(({ f, fi, fName, fUse, fVals }) => {
+      const fk = `field_${axis.id}_${fi}`;
+      const valsHtml = f.isText
+        ? `<div style="color:var(--text-2);font-size:13px;" data-edit-id="f_${axis.id}_${fi}_v_0">${hiText(fVals[0], q)}</div>`
+        : `<div class="enum-list">${fVals.map((v, vi) => {
+            const hit = q && v.toLowerCase().includes(q);
+            return `<span class="epill ${hit ? 'hi' : ''}" data-edit-id="f_${axis.id}_${fi}_v_${vi}">${hiText(v, q)}</span>`;
+          }).join("")}</div>`;
+
+      return `
+        <tr id="frow-${axis.id}-${fi}">
+          <td style="width:24%">
+            <div style="margin-bottom:6px;">
+              <span class="field-btn fb-partb">
+                <span data-edit-id="f_${axis.id}_${fi}_name">${hiText(fName, q)}</span>
+              </span>
+            </div>
+            <span class="type-tag ${f.typeCls}">${esc(f.type)}</span>
+            ${f.hard ? `<br/><span class="type-tag t-hard">${esc(f.hard)}</span>` : ""}
+          </td>
+          <td style="width:41%">${valsHtml}</td>
+          <td style="width:35%;color:var(--text-2)">
+            <div data-edit-id="f_${axis.id}_${fi}_use">${hiText(fUse, q)}</div>
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+    return `
+      <article class="axis-card ${shouldOpen ? 'open' : ''}" id="axis-${axis.id}">
+        <div class="axis-head" onclick="if(!editMode && !annoMode) toggleAxis(${axis.id})">
+          <span class="axis-num">${axis.id}</span>
+          <div class="axis-main">
+            <div class="axis-title-row">
+              <span class="axis-title" data-edit-id="axis_${axis.id}_title">${hiText(axTitle, q)}</span>
+              <span class="cnt-badge">${esc(axis.badge)}</span>
+              <span class="note-badge">${esc(axis.extra)}</span>
+            </div>
+            <div class="axis-summary" data-edit-id="axis_${axis.id}_sum">${hiText(axSum, q)}</div>
+            <div class="axis-chips">${chips}</div>
+          </div>
+          <span class="chev" onclick="if(!annoMode){ event.stopPropagation(); toggleAxis(${axis.id}); }">▼</span>
+        </div>
+        <div class="axis-body">
+          <table class="field-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>Danh sách nhãn chuẩn / Giá trị</th>
+                <th>Tác dụng trong sản xuất</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="axis-note"><strong>Lưu ý thiết kế:</strong> <span data-edit-id="axis_${axis.id}_note">${esc(axNote)}</span></div>
+        </div>
+      </article>
+    `;
+  });
+
+  box.innerHTML = htmlParts.join("");
+  document.getElementById("empty-search").style.display = visibleCount === 0 ? "block" : "none";
+  bindEditableEvents(box);
+  renderAnnotations();
+}
+
+function toggleAxis(id) {
+  const el = document.getElementById("axis-" + id);
+  if (el) el.classList.toggle("open");
+}
+
+function toggleFold(id) {
+  if (editMode || annoMode) return;
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle("open");
+}
+
+function applyFilter() {
+  const q = document.getElementById("search-input").value || "";
+  renderPartB(q);
+}
+
+function toggleAll() {
+  allOpen = !allOpen;
+  document.getElementById("btn-toggle-all").textContent = allOpen ? "Thu gọn tất cả" : "Mở tất cả chi tiết";
+  document.querySelectorAll(".metric-card, .axis-card, .fold-box").forEach(el => {
+    el.classList.toggle("open", allOpen);
+  });
+}
+
+function jumpTo(sel) {
+  const el = document.querySelector(sel);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function openRef(foldId, fallbackSel) {
+  if (annoMode) return;
+  const el = foldId ? document.getElementById(foldId) : document.querySelector(fallbackSel);
+  if (!el) return;
+  if (el.classList.contains("fold-box") || el.classList.contains("axis-card") || el.classList.contains("metric-card")) {
+    el.classList.add("open");
+  }
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.remove("row-flash");
+  void el.offsetWidth;
+  el.classList.add("row-flash");
+}
+
+const PIPE_STEPS = [
+  {
+    no: 1, tag: "Code · 0đ", tagCls: "pt-code",
+    title: "Tóm tắt hình kho đang có",
+    short: "Gom 150–200 từ khóa thật trong kho gửi kèm trước khi AI đọc truyện.",
+    detail: "Trước khi gọi AI, máy tự đọc danh mục thẻ tag đang có trong kho (đã loại sẵn clip rung, thú vật, tôn giáo) để lập danh sách khoảng 150–200 từ khóa hình ảnh thật sự có sẵn. Nhờ vậy, khi gợi ý hình ở Bậc 2 và Bậc 3, AI chỉ chọn từ những hình kho đang có — không nghĩ ra cảnh không tồn tại.",
+    refs: [
+      { label: "Xem giải thích 3 mức hình (Bậc 1–2–3) ↗", fold: "fold-op-3bac" },
+      { label: "Xem 27 trường thẻ tag (Phần B) ↗", sel: "#phan-b" }
+    ]
+  },
+  {
+    no: 2, tag: "AI Lượt 1", tagCls: "pt-ai",
+    title: "Chia cảnh 30–60s & 3 mức hình",
+    short: "Đọc truyện chia thành từng cảnh nhỏ, ghi rõ cảnh trọng tâm, mức trang trọng và hình cần tránh.",
+    detail: "AI đọc nội dung truyện và tách thành từng cảnh ngắn theo diễn biến (khoảng 30–60 giây/cảnh; truyện dài tự chia nhiều phần nhỏ để tránh gộp đoạn quá dài). Ở mỗi cảnh, AI ghi rõ: đây là cảnh trọng tâm (nhắc địa danh, món ăn, sự kiện, cao trào) hay cảnh nền; bối cảnh này kho có sẵn hay không; mức độ trang trọng (thân mật gia đình / bình thường / tiệc); danh sách hình cần tránh; 3 mức hình ưu tiên (Bậc 1–2–3) cùng độ sáng và tông màu mong muốn.",
+    refs: [
+      { label: "Xem 3 mức hình (Bậc 1–2–3) là gì ↗", fold: "fold-op-3bac" },
+      { label: "Xem 3 loại cảnh (Trọng tâm · Nền · Kho không có) ↗", fold: "fold-op-modes" }
+    ]
+  },
+  {
+    no: 3, tag: "Người duyệt", tagCls: "pt-human",
+    title: "Duyệt danh sách cảnh 1 lần",
+    short: "Chỉnh nhanh trước khi chạy; lưu kết quả đọc truyện để tái sử dụng.",
+    detail: "Hệ thống hiển thị danh sách cảnh để người dựng kiểm tra và chỉnh 1 lần trước khi chọn clip (ví dụ đổi mức trang trọng hoặc bật chế độ tương phản). Kết quả đọc truyện được lưu lại theo mã truyện (không gắn tên MC) nên khi dựng lại hoặc đổi sang kênh khác sẽ dùng ngay, không phải gọi AI đọc lại.",
+    refs: [
+      { label: "Xem quản lý lịch sử & tỷ lệ tái sử dụng ↗", fold: "fold-sc-step2" }
+    ]
+  },
+  {
+    no: 4, tag: "Code + Vector", tagCls: "pt-code",
+    title: "Lọc an toàn & Chấm 3 mức hình",
+    short: "Lọc các rủi ro còn khoảng 30 clip/cảnh, chấm điểm Bước 1 thang 100 (không tốn AI).",
+    detail: "Máy tự tính số clip cần theo độ dài cảnh (trung bình 13 giây/clip), chạy qua vòng lọc an toàn (chặn thú vật, sự kiện lệch, tín ngưỡng, công trình sai vùng, hình cần tránh) rồi chấm điểm lần lượt từ Bậc 1 → Bậc 2 → Bậc 3 (nếu nơi chốn kho không có thì nhảy thẳng xuống Bậc 3). Toàn bộ bước này chạy bằng máy, không gửi cả kho cho AI.",
+    refs: [
+      { label: "Xem Vòng lọc an toàn ↗", fold: "fold-op-filter" },
+      { label: "Xem 3 mức hình (Bậc 1–2–3) ↗", fold: "fold-op-3bac" },
+      { label: "Xem cách tính điểm Bước 1 (Thang 100) ↗", fold: "fold-sc-scale" }
+    ]
+  },
+  {
+    no: 5, tag: "AI Lượt 2 · Gộp 1 lần", tagCls: "pt-ai",
+    title: "Chốt cảnh sát điểm & Nối mạch",
+    short: "Gom các cảnh trọng tâm điểm sát nhau (< 10đ) vào 1 lượt AI chốt; chạy Bước 2 nối mượt.",
+    detail: "Ở mỗi cảnh, nếu clip được chọn cuối cùng có điểm cao hơn clip xếp ngay sau đó từ 10 điểm trở lên thì máy tự chốt luôn, không cần hỏi AI. Chỉ những cảnh trọng tâm có các clip ứng viên sát điểm nhau (chênh dưới 10 điểm) mới được gom chung vào MỘT lượt gọi AI duy nhất để chọn clip chính sát nhất (chỉ gửi tóm tắt chữ ngắn gọn của 5–8 clip, không gửi lại ảnh). Cuối cùng, máy chạy Bước 2 để nối mượt ánh sáng, màu sắc, giữ giãn cách tối thiểu 8 clip khi lặp và báo tổng chi phí.",
+    refs: [
+      { label: "Xem ví dụ chốt điểm thực tế (A vs B vs C) ↗", fold: "fold-sc-ex" },
+      { label: "Xem Bước 2 nối mạch & tỷ lệ tái sử dụng ↗", fold: "fold-sc-step2" }
+    ]
+  }
+];
+
+let activePipeNo = null;
+
+function renderPipeline() {
+  const wrap = document.getElementById("pipe-container");
+  wrap.innerHTML = PIPE_STEPS.map(st => {
+    const pk = `pipe_${st.no}`;
+    const title = getVal(`${pk}_title`, st.title);
+    const shortTxt = getVal(`${pk}_short`, st.short);
+    return `
+    <div class="pipe-step ${activePipeNo === st.no ? 'active' : ''}" onclick="if(!editMode && !annoMode) togglePipe(${st.no})">
+      <div class="pipe-top">
+        <span class="pipe-tag ${st.tagCls}">${st.tag}</span>
+      </div>
+      <div style="margin-bottom:6px;">
+        <span class="field-btn fb-ops sm">
+          <span class="fb-no">${st.no}</span>
+          <span data-edit-id="${pk}_title">${esc(title)}</span>
+        </span>
+      </div>
+      <div class="pipe-short" data-edit-id="${pk}_short">${esc(shortTxt)}</div>
+    </div>
+  `;
+  }).join("");
+  bindEditableEvents(wrap);
+
+  const panel = document.getElementById("pipe-detail");
+  const cur = PIPE_STEPS.find(s => s.no === activePipeNo);
+  if (!cur) {
+    panel.classList.remove("show");
+    panel.innerHTML = "";
+    return;
+  }
+  const curTitle = getVal(`pipe_${cur.no}_title`, cur.title);
+  const curDetail = getVal(`pipe_${cur.no}_detail`, cur.detail);
+  const refsHtml = (cur.refs && cur.refs.length)
+    ? `<div class="ref-links-bar">${cur.refs.map(r =>
+        `<button type="button" class="ref-link" onclick="openRef('${r.fold || ''}', '${r.sel || ''}')">${esc(r.label)}</button>`
+      ).join("")}</div>`
+    : "";
+  panel.classList.add("show");
+  panel.innerHTML = `
+    <div class="pipe-detail-head">
+      <h4>Bước ${cur.no}: ${esc(curTitle)} (${cur.tag})</h4>
+      <button type="button" class="pipe-close" onclick="togglePipe(${cur.no})">Đóng ✕</button>
+    </div>
+    <div style="font-size:13.6px;color:var(--text-2);" data-edit-id="pipe_${cur.no}_detail">${esc(curDetail)}</div>
+    ${refsHtml}
+  `;
+  bindEditableEvents(panel);
+}
+
+function togglePipe(no) {
+  activePipeNo = (activePipeNo === no) ? null : no;
+  renderPipeline();
+}
+
+// Highlight active nav link on scroll
+window.addEventListener("scroll", () => {
+  const ids = ["tong-quan", "phan-a", "phan-b", "co-che-van-hanh", "co-che-tinh-diem"];
+  let current = ids[0];
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 120) current = id;
+  }
+  document.querySelectorAll(".nav-links a").forEach(a => {
+    a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+  });
+}, { passive: true });
+
+function initStaticEditAndComments() {
+  // Gan data-edit-id cho cac khoi tinh
+  let seq = 0;
+  document.querySelectorAll(".hero h1, .znav-t, .znav-s, .layer-card h3, .layer-card p, .score-sum-card .big-eq, .score-sum-card p, .fold-title, .fold-sub, .fold-body td, .mech-item").forEach(el => {
+    if (!el.dataset.editId && !el.closest("#parta-container") && !el.closest("#partb-container") && !el.closest("#pipe-container")) {
+      seq++;
+      el.dataset.editId = "st_" + seq;
+      el.dataset.editHtml = "1";
+    }
+  });
+
+  // Chan nhay trang khi dang o che do Khoanh nhan xet tren Layer cards
+  document.querySelectorAll(".layer-card").forEach(lc => {
+    const oldClick = lc.getAttribute("onclick");
+    if (oldClick && !oldClick.includes("annoMode")) {
+      lc.setAttribute("onclick", `if(!editMode && !annoMode){ ${oldClick} }`);
+    }
+  });
+
+  // Cho phep click vao mui ten chev de mo/dong fold-box ngay ca khi dang o che do sua
+  document.querySelectorAll(".fold-box .chev").forEach(ch => {
+    if (!ch.dataset.chWired) {
+      ch.dataset.chWired = "1";
+      ch.addEventListener("click", e => {
+        if (annoMode) return;
+        e.stopPropagation();
+        const fb = ch.closest(".fold-box");
+        if (fb) fb.classList.toggle("open");
+      });
+    }
+  });
+
+  bindEditableEvents(document);
+  renderAnnotations();
+  setHideAnnos(true);
+  updateCommentCountBadge();
+}
+
+function renderAllDynamic() {
+  renderPartA();
+  renderAxisPills();
+  renderPartB(document.getElementById("search-input").value || "");
+  renderPipeline();
+}
+
+renderAllDynamic();
+initStaticEditAndComments();
+loadFromCloud(false);
+</script>
+</body>
+</html>
