@@ -1416,6 +1416,63 @@
   }
   .ref-link:hover { background: #b45309; color: #fff; border-color: #b45309; }
 
+  .proof-box {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-left: 6px solid #0f172a;
+    box-shadow: var(--shadow);
+  }
+  .proof-head {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 4px;
+  }
+  .proof-sub {
+    font-size: 13.2px;
+    color: var(--muted);
+    margin: 0 0 14px;
+  }
+  .proof-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 720px) { .proof-grid { grid-template-columns: 1fr; } }
+  .proof-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    padding: 14px 16px;
+    border-radius: 11px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .proof-btn:hover {
+    border-color: #1d4ed8;
+    background: #eff6ff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(29, 78, 216, 0.12);
+  }
+  .proof-btn-t { font-weight: 800; font-size: 14.5px; color: #0f172a; }
+  .proof-btn-s { font-size: 12.6px; color: #475569; margin-top: 2px; }
+  .proof-arr {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1d4ed8;
+    background: #dbeafe;
+    padding: 5px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
   @media print {
     .topbar, .toolbar, .top-actions, .edit-banner, .anno-banner, .anno-popover, #sel-float-btn, #anno-marquee, .drawer, .drawer-mask { display: none !important; }
     .fold-body, .axis-body, .m-detail { display: block !important; }
@@ -1932,6 +1989,28 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM ATTACHED TEST REPORTS -->
+  <section class="proof-box" id="tai-lieu-kiem-thu">
+    <h3 class="proof-head">Tài liệu kiểm thử thực tế đính kèm</h3>
+    <p class="proof-sub">Bấm vào từng mục bên dưới để mở trang kết quả chạy thử ở tab mới.</p>
+    <div class="proof-grid">
+      <a class="proof-btn" href="kiem_thu_mau.html" target="_blank" rel="noopener" onclick="if(annoMode) event.preventDefault()">
+        <div>
+          <div class="proof-btn-t">1. Kiểm thử so sánh 30 clip mẫu (Model A vs Model B)</div>
+          <div class="proof-btn-s">Bảng đối chiếu chi tiết từng trường thẻ tag &amp; tô màu chỗ khác nhau giữa 2 model</div>
+        </div>
+        <span class="proof-arr">Mở xem ↗</span>
+      </a>
+      <a class="proof-btn" href="chay_thu_truyen.html" target="_blank" rel="noopener" onclick="if(annoMode) event.preventDefault()">
+        <div>
+          <div class="proof-btn-t">2. Chạy thử thực tế truyện "Phận con riêng" (Cách cũ vs Cách mới)</div>
+          <div class="proof-btn-s">28 cảnh trên cùng tập 340 clip (có 60 clip bẫy thú vật), mở nhãn rõ Cách cũ và Cách mới</div>
+        </div>
+        <span class="proof-arr">Mở xem ↗</span>
+      </a>
     </div>
   </section>
 
